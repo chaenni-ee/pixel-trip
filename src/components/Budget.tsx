@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Budget as BudgetT, Expense, ExpenseCategory, Trip } from '../types';
-import { catOf, CURRENCIES, EXPENSE_CATS, money, parseAmount, summarize, toKRW, won } from '../lib/budget';
+import { catOf, CURRENCIES, curInfo, EXPENSE_CATS, money, parseAmount, RATES_DATE, rateText, summarize, toKRW, won } from '../lib/budget';
 import { uid } from '../lib/id';
 import { sfx } from '../lib/sound';
 import { useToast } from '../lib/toast';
@@ -55,7 +55,7 @@ export function Budget({ trip, onChange }: Props) {
           <span className="bg-wallet__coin" aria-hidden />
           <div className="bg-wallet__nums">
             <span className="bg-wallet__label">{b.total > 0 && s.left < 0 ? '⚠ 예산 초과' : '남은 돈'}</span>
-            <strong className="bg-wallet__left">{b.total > 0 ? won(s.left) : '예산 미정'}</strong>
+            <strong className={`bg-wallet__left ${won(s.left).length > 10 ? 'is-long' : ''}`}>{b.total > 0 ? won(s.left) : '예산 미정'}</strong>
           </div>
           <PixelButton size="sm" variant="white" onClick={() => setSettings(true)} aria-label="예산 설정">⚙ 설정</PixelButton>
         </div>
@@ -64,7 +64,7 @@ export function Budget({ trip, onChange }: Props) {
           <span className="bg-bar__plan" style={{ width: `${Math.max(0, pct(s.all) - pct(s.spent))}%` }} />
           {over && <span className="bg-bar__over">OVER!</span>}
         </div>
-        <dl className="bg-stats">
+        <dl className={`bg-stats ${[b.total, s.spent, s.planned].some((v) => won(v).length > 10) ? 'is-long' : ''}`}>
           <div><dt>예산</dt><dd>{b.total > 0 ? won(b.total) : '-'}</dd></div>
           <div><dt>쓴 돈</dt><dd>{won(s.spent)}</dd></div>
           <div><dt>예정</dt><dd>{won(s.planned)}</dd></div>
@@ -73,7 +73,7 @@ export function Budget({ trip, onChange }: Props) {
           <p className="bg-wallet__sub">
             {b.people > 1 && <>👥 {b.people}명 · 1인당 {won(s.all / b.people)}</>}
             {b.people > 1 && local && ' · '}
-            {local && <>💱 1 {local} = {b.rate ? `${b.rate}원` : '환율 미입력'}</>}
+            {local && <>{curInfo(local).flag} {curInfo(local).name} · {rateText(local, b.rate)}</>}
           </p>
         )}
         {b.total === 0 && b.items.length === 0 && (
@@ -115,10 +115,13 @@ export function Budget({ trip, onChange }: Props) {
         <div className="bg-add__row">
           {local && (
             <button type="button" className="bg-cur" onClick={() => { sfx('click'); setCur(curNow === 'KRW' ? 'LOCAL' : 'KRW'); }}
-              aria-label={`통화 바꾸기 (지금 ${curNow === 'KRW' ? '원' : local})`}>{curNow === 'KRW' ? '₩' : local}</button>
+              aria-label={`통화 바꾸기 (지금 ${curNow === 'KRW' ? '원화' : curInfo(local).name})`}>
+              {curNow === 'KRW' ? <><span aria-hidden>🇰🇷</span>원</> : <><span aria-hidden>{curInfo(local).flag}</span>{curInfo(local).unit}</>}
+              <small aria-hidden>⇄</small>
+            </button>
           )}
           <input className="px-input bg-add__amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
-            placeholder={curNow === 'KRW' ? '금액 (원)' : `금액 (${local})`} aria-label="금액" />
+            placeholder={curNow === 'KRW' ? '금액 (원)' : `금액 (${curInfo(local).unit})`} aria-label="금액" />
           <PixelButton type="submit" size="sm" sound={false}>＋ 기록</PixelButton>
         </div>
         <div className="bg-add__foot">
@@ -158,7 +161,22 @@ export function Budget({ trip, onChange }: Props) {
       )}
 
       <BudgetSettings open={settings} budget={b} onClose={() => setSettings(false)}
-        onSave={(p) => { setBudget((x) => ({ ...x, ...p })); setSettings(false); }} />
+        onSave={(p) => {
+          const moved = p.currency !== b.currency ? b.items.filter((e) => e.cur === 'LOCAL').length : 0;
+          setBudget((x) => {
+            if (p.currency === x.currency) return { ...x, ...p };
+            // 통화를 바꾸면, 이전 통화로 적은 지출은 이전 환율로 원화로 바꿔 값이 그대로 남게
+            const items = x.items.map((e): Expense => {
+              if (e.cur !== 'LOCAL') return e;
+              const orig = money(e.amount, x.currency || '?');
+              return { ...e, cur: 'KRW', amount: Math.round(e.amount * (x.rate || 0)), memo: e.memo ? `${orig} · ${e.memo}` : orig };
+            });
+            return { ...x, ...p, items };
+          });
+          if (moved) toast(`💱 이전 통화로 적은 지출 ${moved}개는 원화로 바꿔 두었어요`);
+          setCur(p.currency ? 'LOCAL' : 'KRW');
+          setSettings(false);
+        }} />
       <ExpenseEditor item={editing} local={local} onClose={() => setEditing(null)}
         onSave={(it) => { setBudget((x) => ({ ...x, items: x.items.map((y) => (y.id === it.id ? it : y)) })); setEditing(null); }}
         onDelete={(id) => { setBudget((x) => ({ ...x, items: x.items.filter((y) => y.id !== id) })); setEditing(null); }} />
@@ -179,22 +197,33 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
   open: boolean; budget: BudgetT; onClose: () => void; onSave: (p: SettingsPatch) => void;
 }) {
   const toast = useToast();
+  /** 환율 입력칸은 '100엔 = ?원'처럼 per 단위로 */
+  const shown = (code: string, rate: number) => (rate ? String(+(rate * curInfo(code).per).toFixed(4)) : '');
   const init = () => ({
     total: budget.total ? String(budget.total) : '', people: String(budget.people || 1),
-    currency: budget.currency, rate: budget.rate ? String(budget.rate) : '',
+    currency: budget.currency, rate: shown(budget.currency, budget.rate),
   });
   const [d, setD] = useState(init);
   useOnOpen(open, null, () => setD(init()));
+  const info = d.currency ? curInfo(d.currency) : null;
   const build = (): SettingsPatch | null => {
     const total = d.total.trim() ? parseAmount(d.total) : 0;
-    const rate = d.rate.trim() ? parseAmount(d.rate) : 0;
+    const shownRate = d.rate.trim() ? parseAmount(d.rate) : 0;
     const people = Math.max(1, Math.min(99, parseInt(d.people, 10) || 1));
-    if (Number.isNaN(total) || Number.isNaN(rate)) return null;
-    return { total, people, currency: d.currency.trim().toUpperCase().slice(0, 5), rate };
+    if (Number.isNaN(total) || Number.isNaN(shownRate)) return null;
+    const rate = info ? shownRate / info.per : 0;
+    return { total, people, currency: d.currency, rate: d.currency ? rate : 0 };
   };
-  const changed = (p: SettingsPatch) => p.total !== budget.total || p.people !== budget.people || p.currency !== budget.currency || p.rate !== budget.rate;
+  const pick = (code: string) => {
+    sfx('click');
+    const c = curInfo(code);
+    // 통화를 바꾸면 그 통화의 기본 환율을 바로 채워요 (아래에서 고칠 수 있어요)
+    setD({ ...d, currency: code, rate: code === budget.currency && budget.rate ? shown(code, budget.rate) : shown(code, c.rate) });
+  };
+  const changed = (p: SettingsPatch) => p.total !== budget.total || p.people !== budget.people || p.currency !== budget.currency || Math.abs(p.rate - budget.rate) > 1e-9;
   const save = () => { const p = build(); if (!p) { sfx('error'); toast('⚠ 숫자를 확인해 주세요'); return; } onSave(p); };
   const dismiss = () => { const p = build(); if (p && changed(p)) { onSave(p); toast('💾 닫으면서 자동 저장했어요'); } else onClose(); };
+  const defShown = info ? shown(info.code, info.rate) : '';
   return (
     <Modal open={open} title="💰 예산 설정" onClose={dismiss}
       footer={<><span style={{ flex: 1 }} /><PixelButton variant="white" onClick={onClose}>취소</PixelButton><PixelButton sound="check" onClick={save}>저장</PixelButton></>}>
@@ -208,18 +237,40 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
           <PixelButton size="sm" variant="white" onClick={() => setD({ ...d, people: String(Math.min(99, (parseInt(d.people, 10) || 1) + 1)) })} aria-label="한 명 더하기">＋</PixelButton>
         </div>
       </Field>
-      <Field label="여행지 통화" hint="비워 두면 원화로만 적어요">
-        <div className="bg-curs">
-          <button type="button" className={`bg-curchip ${!d.currency ? 'is-on' : ''}`} onClick={() => setD({ ...d, currency: '' })}>원화만</button>
+      <Field label="여행지 통화" hint="고르면 기본 환율이 바로 들어가요">
+        <div className="bg-curs" role="radiogroup" aria-label="여행지 통화">
+          <button type="button" role="radio" aria-checked={!d.currency} className={`bg-curchip ${!d.currency ? 'is-on' : ''}`}
+            onClick={() => { sfx('click'); setD({ ...d, currency: '', rate: '' }); }}>
+            <span className="bg-curchip__flag" aria-hidden>🇰🇷</span><span className="bg-curchip__name">원화만</span><small>KRW</small>
+          </button>
           {CURRENCIES.map((c) => (
-            <button key={c} type="button" className={`bg-curchip ${d.currency === c ? 'is-on' : ''}`} onClick={() => setD({ ...d, currency: c })}>{c}</button>
+            <button key={c.code} type="button" role="radio" aria-checked={d.currency === c.code}
+              className={`bg-curchip ${d.currency === c.code ? 'is-on' : ''}`} onClick={() => pick(c.code)}>
+              <span className="bg-curchip__flag" aria-hidden>{c.flag}</span><span className="bg-curchip__name">{c.name}</span><small>{c.code}</small>
+            </button>
           ))}
         </div>
       </Field>
-      {d.currency && (
-        <Field label={`환율: 1 ${d.currency} = 몇 원?`} hint="은행 앱이나 검색에서 확인한 값을 넣어 주세요 (예: 1 JPY ≈ 9.2)">
-          <input className="px-input" inputMode="decimal" value={d.rate} onChange={(e) => setD({ ...d, rate: e.target.value })} placeholder="9.2" />
-        </Field>
+      {d.currency !== budget.currency && budget.currency && budget.items.some((e) => e.cur === 'LOCAL') && (
+        <p className="bg-warn">⚠ {curInfo(budget.currency).unit}(으)로 적은 지출 {budget.items.filter((e) => e.cur === 'LOCAL').length}개는 저장할 때 지금 환율({rateText(budget.currency, budget.rate)})로 원화로 바꿔 둘게요</p>
+      )}
+      {info && (
+        <div className="bg-rate">
+          <p className="bg-rate__title">{info.flag} {info.name} 환율</p>
+          <div className="bg-rate__row">
+            <span>{info.per.toLocaleString('ko-KR')}{info.unit} =</span>
+            <input className="px-input" inputMode="decimal" value={d.rate} aria-label={`${info.per}${info.unit}는 몇 원`}
+              onChange={(e) => setD({ ...d, rate: e.target.value })} placeholder={defShown} />
+            <span>원</span>
+          </div>
+          <div className="bg-rate__foot">
+            <button type="button" className={`bg-rate__def ${d.rate === defShown ? 'is-on' : ''}`}
+              onClick={() => { sfx('check'); setD({ ...d, rate: defShown }); }}>
+              📌 기본값 {rateText(info.code, info.rate)}
+            </button>
+            <small>{RATES_DATE} 기준 대략값 · 환전한 실제 환율로 고쳐 쓰면 더 정확해요</small>
+          </div>
+        </div>
       )}
     </Modal>
   );
@@ -263,7 +314,7 @@ function ExpenseEditor({ item, local, onClose, onSave, onDelete }: {
       <Field label="금액">
         <div className="bg-add__row">
           {(local || d.cur === 'LOCAL') && (
-            <button type="button" className="bg-cur" onClick={() => setD({ ...d, cur: d.cur === 'KRW' ? 'LOCAL' : 'KRW' })}>{d.cur === 'KRW' ? '₩' : local || '?'}</button>
+            <button type="button" className="bg-cur" onClick={() => setD({ ...d, cur: d.cur === 'KRW' ? 'LOCAL' : 'KRW' })}>{d.cur === 'KRW' ? <><span aria-hidden>🇰🇷</span>원</> : <><span aria-hidden>{curInfo(local).flag}</span>{local ? curInfo(local).unit : '?'}</>}<small aria-hidden>⇄</small></button>
           )}
           <input className="px-input bg-add__amt" inputMode="decimal" value={d.amt} onChange={(e) => setD({ ...d, amt: e.target.value })} />
         </div>

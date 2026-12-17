@@ -38,7 +38,7 @@ export function makeDemoTrip(): Trip {
       { id: uid(), url: 'https://section.blog.naver.com/Search/Post.naver?keyword=%EB%8F%84%EC%BF%84%EC%97%AC%ED%96%89', title: '도쿄 여행 블로그 후기', memo: '료칸 후기 위주로' },
     ], memo: '',
     budget: {
-      total: 1500000, people: 2, currency: 'JPY', rate: 9.2,
+      total: 1500000, people: 2, currency: 'JPY', rate: 8.32,
       items: [
         { id: uid(), title: '왕복 항공권 2명', category: 'flight', amount: 520000, cur: 'KRW' },
         { id: uid(), title: '시부야 호텔 3박', category: 'stay', amount: 48000, cur: 'LOCAL', memo: '선결제' },
