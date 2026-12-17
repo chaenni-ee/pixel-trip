@@ -29,6 +29,8 @@ export function Budget({ trip, onChange }: Props) {
   const s = summarize(b);
   const local = b.currency || '';
   const curNow = local ? cur : 'KRW';
+  /** 원화 금액을 여행지 통화로 (환율이 있을 때만) */
+  const inLocal = (krw: number) => (local && b.rate > 0 ? money(Math.round(krw / b.rate), local) : null);
 
   const add = () => {
     const n = parseAmount(amount);
@@ -56,6 +58,7 @@ export function Budget({ trip, onChange }: Props) {
           <div className="bg-wallet__nums">
             <span className="bg-wallet__label">{b.total > 0 && s.left < 0 ? '⚠ 예산 초과' : '남은 돈'}</span>
             <strong className={`bg-wallet__left ${won(s.left).length > 10 ? 'is-long' : ''}`}>{b.total > 0 ? won(s.left) : '예산 미정'}</strong>
+            {b.total > 0 && inLocal(s.left) && <span className="bg-wallet__local">{curInfo(local).flag} ≈ {inLocal(s.left)}</span>}
           </div>
           <PixelButton size="sm" variant="white" onClick={() => setSettings(true)} aria-label="예산 설정">⚙ 설정</PixelButton>
         </div>
@@ -65,9 +68,9 @@ export function Budget({ trip, onChange }: Props) {
           {over && <span className="bg-bar__over">OVER!</span>}
         </div>
         <dl className={`bg-stats ${[b.total, s.spent, s.planned].some((v) => won(v).length > 10) ? 'is-long' : ''}`}>
-          <div><dt>예산</dt><dd>{b.total > 0 ? won(b.total) : '-'}</dd></div>
-          <div><dt>쓴 돈</dt><dd>{won(s.spent)}</dd></div>
-          <div><dt>예정</dt><dd>{won(s.planned)}</dd></div>
+          <div><dt>예산</dt><dd>{b.total > 0 ? won(b.total) : '-'}</dd>{b.total > 0 && inLocal(b.total) && <dd className="bg-stats__local">≈ {inLocal(b.total)}</dd>}</div>
+          <div><dt>쓴 돈</dt><dd>{won(s.spent)}</dd>{inLocal(s.spent) && <dd className="bg-stats__local">≈ {inLocal(s.spent)}</dd>}</div>
+          <div><dt>예정</dt><dd>{won(s.planned)}</dd>{inLocal(s.planned) && <dd className="bg-stats__local">≈ {inLocal(s.planned)}</dd>}</div>
         </dl>
         {(b.people > 1 || local) && (
           <p className="bg-wallet__sub">
@@ -227,7 +230,10 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
   return (
     <Modal open={open} title="💰 예산 설정" onClose={dismiss}
       footer={<><span style={{ flex: 1 }} /><PixelButton variant="white" onClick={onClose}>취소</PixelButton><PixelButton sound="check" onClick={save}>저장</PixelButton></>}>
-      <Field label="총 예산 (원)" hint="예) 1500000 또는 150만">
+      <Field label="총 예산 (원)" hint={(() => {
+        const t = parseAmount(d.total); const r = info ? parseAmount(d.rate) / info.per : 0;
+        return info && t > 0 && r > 0 ? `${won(t)} ≈ ${info.flag} ${money(Math.round(t / r), info.code)}` : '예) 1500000 또는 150만';
+      })()}>
         <input className="px-input" inputMode="decimal" value={d.total} onChange={(e) => setD({ ...d, total: e.target.value })} placeholder="1500000" />
       </Field>
       <Field label="함께 가는 사람 수">
