@@ -11,12 +11,14 @@ import { Bubble, PixelButton, PixelTitle, Twinkle } from './components/pixel/Pix
 import { Sprite } from './components/pixel/Sprite';
 import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
 import type { Trip } from './types';
+import type { CoreEditRequest } from './components/Schedule';
 
 export default function App() {
   const { trips, active, activeId, loaded, setActiveId, addTrip, updateTrip, deleteTrip } = useTrips();
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
+  const [coreEdit, setCoreEdit] = useState<(CoreEditRequest & { n: number }) | null>(null);
   useEffect(() => onSoundChange(setSound), []);
 
   const theme = getTheme(previewTheme ?? active?.themeId);
@@ -46,8 +48,9 @@ export default function App() {
         {active ? (
           <div className="trip-view" key={active.id}>
             <Hero trip={active} theme={theme} onEdit={() => setFormOpen('edit')} />
-            <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} />
-            <Sections trip={active} theme={theme} onMemo={(memo) => updateTrip(active.id, { memo })} />
+            <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} editRequest={coreEdit} />
+            <Sections trip={active} theme={theme} onChange={(fn) => updateTrip(active.id, fn)}
+              onEditCore={(req) => setCoreEdit({ ...req, n: Date.now() })} />
           </div>
         ) : (
           <div className="welcome">

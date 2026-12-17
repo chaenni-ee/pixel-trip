@@ -25,7 +25,13 @@ export function makeDemoTrip(): Trip {
       { id: uid(), name: '아사쿠사 료칸', checkInDate: d(14), checkInTime: '16:00', checkOutDate: d(16), checkOutTime: '10:00',
         address: '2-3-1 Asakusa, Taito, Tokyo', bookingRef: 'RK-5509', mapUrl: '' },
     ],
-    schedule: [], packing: [], links: [], memo: '',
+    schedule: [
+      { id: uid(), date: d(12), time: '13:00', place: '스카이라이너로 우에노 이동', memo: '스이카 충전하기' },
+      { id: uid(), date: d(12), time: '18:30', place: '시부야 스크램블 교차로', memo: '스카이 전망대 예약 19:00' },
+      { id: uid(), date: d(13), time: '09:00', place: '츠키지 시장 아침', memo: '' },
+      { id: uid(), date: d(13), time: '14:00', place: '하라주쿠 · 오모테산도', memo: '' },
+      { id: uid(), date: d(15), time: '10:00', place: '센소지', memo: '기모노 대여 10:30' },
+    ], packing: [], links: [], memo: '',
     createdAt: now, updatedAt: now,
   };
 }

@@ -356,3 +356,60 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 @media (min-width: 760px) {
   .app { padding-top: 16px; }
 }
+
+/* ───────────── 3단계: 날짜별 일정 타임라인 ───────────── */
+.tl { display: grid; gap: 18px; }
+.tl__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tl__legend { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; flex-wrap: wrap; }
+.tl-dot { display: inline-block; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--ink); margin: 0 2px 0 6px; }
+.tl-dot--flight { background: var(--pink); }
+.tl-dot--stay { background: var(--mint); }
+.tl-dot--user { background: #fff; }
+.tl__empty { text-align: center; color: #6b6f95; font-size: 13px; line-height: 1.6; margin: 10px 0; }
+
+.tl-day { scroll-margin-top: 90px; }
+.tl-day__head { display: flex; align-items: center; gap: 8px; }
+.tl-day__no { margin: 3px 3px 9px; font-size: 13px; padding: 3px 9px; }
+.tl-day__date { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.tl-day__today { font-size: 11px; font-weight: 700; color: var(--pink-dark); margin-bottom: 6px; animation: blink .8s steps(2) infinite; }
+.tl-day__head .icon-btn { margin-bottom: 8px; font-weight: 700; }
+.tl-day__stay {
+  margin: 0 0 8px; font-size: 11px; color: #4f557f; display: inline-block;
+  background: var(--panel); padding: 3px 8px; border-left: 4px solid var(--mint);
+}
+.tl-day__stay.is-none { border-left-color: #cfd3ea; color: #9a9ec0; }
+.tl-day__empty { margin: 4px 0 0 56px; font-size: 12px; color: #9a9ec0; }
+.tl-day.is-past { opacity: .62; }
+.tl-day.is-today { background: #fff8d6; margin: -8px -8px; padding: 8px; box-shadow: 0 0 0 3px var(--yellow); }
+
+.tl-list { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 8px; }
+/* 세로 점선 */
+.tl-list::before {
+  content: ''; position: absolute; left: 60px; top: 6px; bottom: 6px; width: 3px;
+  background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 7px); opacity: .35;
+}
+.tl-item { display: grid; grid-template-columns: 46px 30px 1fr auto; align-items: center; gap: 0; position: relative; }
+.tl-item__time { font-family: var(--font-big); font-size: 15px; text-align: right; padding-right: 2px; }
+.tl-item__mark { display: flex; justify-content: center; z-index: 1; }
+.tl-item__icon {
+  width: 24px; height: 24px; display: grid; place-items: center; font-size: 13px;
+  box-shadow: var(--pb); background: #fff;
+}
+.tl-item__body {
+  min-width: 0; border: 0; text-align: left; cursor: pointer; padding: 7px 10px;
+  display: flex; flex-direction: column; gap: 2px; margin: 3px;
+  background: #fff; box-shadow: var(--pb), 0 5px 0 0 rgba(0,0,0,.12);
+  transition: transform .06s steps(2);
+}
+.tl-item__body:active { transform: translateY(2px); }
+.tl-item__title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.tl-item__detail { font-size: 11px; color: #6b6f95; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl-item__auto { flex: none; font-size: 9px; padding: 1px 4px; background: var(--ink); color: #fff; }
+.tl-item__map { text-decoration: none; font-size: 16px; padding: 4px 2px 4px 6px; }
+/* 항공: 분홍 / 숙소: 민트로 확실히 구분 */
+.tl-item--flight .tl-item__body { background: #ffe3f0; border-left: 6px solid var(--pink); }
+.tl-item--flight .tl-item__icon { background: var(--pink); }
+.tl-item--flight .tl-item__time { color: var(--pink-dark); }
+.tl-item--stay .tl-item__body { background: #dcfaf1; border-left: 6px solid var(--mint); }
+.tl-item--stay .tl-item__icon { background: var(--mint); }
+.tl-item--stay .tl-item__time { color: #22806a; }

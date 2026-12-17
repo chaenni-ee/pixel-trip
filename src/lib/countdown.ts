@@ -1,5 +1,6 @@
 import type { Trip } from '../types';
-import { dayDiff, fmtDuration, parseLocal } from './dates';
+import { dayDiff, fmtDuration, parseLocal, toDateStr } from './dates';
+import { countOn } from './timeline';
 
 export type CountdownState =
   | { phase: 'none'; label: string; sub?: string; urgent: false }
@@ -37,7 +38,9 @@ export function getCountdown(trip: Trip, now = new Date()): CountdownState {
     });
     moves.sort((a, b) => a.at.getTime() - b.at.getTime());
     const next = moves[0];
-    const sub = next ? `${next.label}까지 ${fmtDuration(next.at.getTime() - now.getTime())}` : '즐거운 여행 중!';
+    const todayN = countOn(trip, toDateStr(now));
+    const nextTxt = next ? `${next.label}까지 ${fmtDuration(next.at.getTime() - now.getTime())}` : '즐거운 여행 중!';
+    const sub = todayN ? `오늘 일정 ${todayN}개 · ${nextTxt}` : nextTxt;
     return { phase: 'during', label: `여행 ${dayN}일차`, sub, urgent: !!next && next.at.getTime() - now.getTime() < 3 * 3600000 };
   }
 

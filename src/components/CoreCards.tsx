@@ -17,15 +17,24 @@ const isWide = () => window.matchMedia('(min-width: 760px)').matches;
 interface Props {
   trip: Trip;
   onChange: (fn: (t: Trip) => Trip) => void;
+  /** 일정 타임라인 등 바깥에서 "이 항공편/숙소 수정" 요청 (n: 같은 항목 재요청 구분용) */
+  editRequest?: { kind: 'flight' | 'stay'; id: string; n: number } | null;
 }
 
-export function CoreCards({ trip, onChange }: Props) {
+export function CoreCards({ trip, onChange, editRequest }: Props) {
   const [open, setOpen] = useState(isWide);
   const [editFlight, setEditFlight] = useState<Flight | 'new' | null>(null);
   const [editStay, setEditStay] = useState<Stay | 'new' | null>(null);
 
   // 여행지가 바뀌면 폰에서는 다시 접기
   useEffect(() => { setOpen(isWide()); }, [trip.id]);
+
+  useEffect(() => {
+    if (!editRequest) return;
+    if (editRequest.kind === 'flight') setEditFlight(trip.flights.find((f) => f.id === editRequest.id) ?? null);
+    else setEditStay(trip.stays.find((s) => s.id === editRequest.id) ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editRequest]);
 
   const flights = [...trip.flights].sort((a, b) => dirOrder[a.direction] - dirOrder[b.direction] || a.departAt.localeCompare(b.departAt));
   const stays = [...trip.stays].sort((a, b) => a.checkInDate.localeCompare(b.checkInDate));
