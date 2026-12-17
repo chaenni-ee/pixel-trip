@@ -11,6 +11,7 @@ import { videoQueue } from '../lib/links';
 import { sfx } from '../lib/sound';
 
 const TV_KEY = 'pixeltrip:v1:heroTv';
+const LINES = ['여권 챙겼지?', '맛집 리스트 최고!', '사진 많이 찍자 📸', '보조배터리 충전 완료!', '두근두근 ✨', '길 잃어도 괜찮아~'];
 
 export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit: () => void }) {
   const [now, setNow] = useState(() => new Date());
@@ -22,6 +23,21 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
   const queue = videoQueue(trip.links).map((v) => ({ id: v.id, title: v.link.title }));
   const [tvOn, setTvOn] = useState(() => localStorage.getItem(TV_KEY) !== 'off');
   const showTv = tvOn && queue.length > 0;
+  const [talk, setTalk] = useState<{ text: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!talk) return;
+    const t = window.setTimeout(() => setTalk(null), 2400);
+    return () => window.clearTimeout(t);
+  }, [talk]);
+  const poke = () => {
+    sfx('open');
+    const pool = [theme.greeting, ...LINES];
+    setTalk((prev) => {
+      let text = pool[Math.floor(Math.random() * pool.length)];
+      if (text === prev?.text) text = pool[(pool.indexOf(text) + 1) % pool.length];
+      return { text, n: Date.now() };
+    });
+  };
   const toggleTv = () => {
     sfx('click');
     setTvOn((v) => { localStorage.setItem(TV_KEY, v ? 'off' : 'on'); return !v; });
@@ -42,8 +58,12 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
         <div className={`hero__stage ${showTv ? 'is-compact' : ''}`}>
           <Scene theme={theme} />
           <div className="hero__char">
-            <Bubble>{cd.sub ?? theme.greeting}</Bubble>
-            <Sprite sprite={theme.character} scale={4} title={`${theme.name} 캐릭터`} className="bob" />
+            <Bubble key={talk?.n ?? 'cd'} className={talk ? 'is-talk' : ''}>{talk ? talk.text : cd.sub ?? theme.greeting}</Bubble>
+            <button type="button" className="hero__poke" onClick={poke} aria-label={`${theme.name} 캐릭터 쓰다듬기`}>
+              <span key={talk?.n ?? 0} className={talk ? 'jump' : ''}>
+                <Sprite sprite={theme.character} scale={4} title={`${theme.name} 캐릭터`} className="bob" />
+              </span>
+            </button>
           </div>
         </div>
         {queue.length > 0 && (

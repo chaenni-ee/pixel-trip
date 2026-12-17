@@ -12,6 +12,10 @@ import { Bubble, PixelButton, PixelTitle, Twinkle } from './components/pixel/Pix
 import { Sprite } from './components/pixel/Sprite';
 import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
 import type { Trip } from './types';
+import { PixelTransition } from './components/PixelTransition';
+import { OfflineBadge } from './components/OfflineBadge';
+import { setupPWA } from './lib/pwa';
+import { useToast } from './lib/toast';
 import type { CoreEditRequest } from './components/Schedule';
 
 export default function App() {
@@ -22,6 +26,8 @@ export default function App() {
   const [sound, setSound] = useState(isSoundOn());
   const [coreEdit, setCoreEdit] = useState<(CoreEditRequest & { n: number }) | null>(null);
   useEffect(() => onSoundChange(setSound), []);
+  const toast = useToast();
+  useEffect(() => setupPWA(() => toast('📦 이제 오프라인에서도 열 수 있어요')), [toast]);
 
   const theme = getTheme(previewTheme ?? active?.themeId);
   useEffect(() => applyTheme(theme), [theme]);
@@ -37,7 +43,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span>PIXEL TRIP</span>
+        <span className="topbar__brand">PIXEL TRIP <OfflineBadge /></span>
         <button type="button" className="sound-toggle" aria-pressed={sound} onClick={() => setSoundOn(!sound)}>
           {sound ? '♪ ON' : '♪ OFF'}
         </button>
@@ -69,10 +75,12 @@ export default function App() {
       <footer className="ground">
         <div className="ground__walker">
           <Bubble className="px-bubble--mini">♥</Bubble>
-          <Sprite sprite={theme.character} scale={3} />
+          <span className="ground__flip"><Sprite sprite={theme.character} scale={3} /></span>
         </div>
         <Floor />
       </footer>
+
+      <PixelTransition themeId={theme.id} color={theme.palette.frame} />
 
       <TripForm
         open={formOpen !== null}

@@ -37,7 +37,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: 3px dashed var(--pink-dark); outline-offset: 4px;
 }
 
-.app { max-width: 560px; margin: 0 auto; padding: 8px 12px 0; min-height: 100dvh; display: flex; flex-direction: column; }
+.app { max-width: 560px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); min-height: 100dvh; display: flex; flex-direction: column; }
 
 /* ───────────── 상단 바 ───────────── */
 .topbar {
@@ -561,3 +561,27 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .lk-card__host { font-size: 11px; color: #6b6f95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lk-card__go { margin-left: auto; color: var(--pink-dark); font-weight: 700; }
 .lk-card__edit { position: absolute; right: 6px; top: 10px; }
+
+/* ───────────── 6단계: 연출 다듬기 ───────────── */
+.topbar__brand { display: inline-flex; align-items: center; gap: 6px; }
+.offline-badge { font-size: 10px; background: var(--ink); color: var(--yellow); padding: 2px 6px; animation: blink 1s steps(2) infinite; }
+.ground { padding-bottom: env(safe-area-inset-bottom); }
+
+/* 테마 전환 픽셀 타일 */
+.px-transition { position: fixed; inset: 0; z-index: 300; display: grid; pointer-events: none; }
+.px-transition i { display: block; animation: tile-out .32s steps(4) forwards; }
+@keyframes tile-out { from { transform: scale(1.02); } to { transform: scale(0); } }
+
+/* 여행지 전환 때 제목 뿅 */
+.trip-view .px-title { animation: title-pop .5s steps(5); }
+@keyframes title-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+
+/* 캐릭터 톡 → 점프 */
+.hero__poke { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jump { display: inline-block; animation: jump .5s steps(5); }
+@keyframes jump { 0%, 100% { transform: none; } 40% { transform: translateY(-18px); } 70% { transform: translateY(-6px); } }
+.px-bubble.is-talk { animation: pop .2s steps(2); background: #fffbe0; }
+
+/* 바닥 캐릭터: 끝에 닿으면 뒤돌기 (walk 16s alternate ↔ flip 32s) */
+.ground__flip { display: inline-block; animation: flip 32s steps(1) infinite; }
+@keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
