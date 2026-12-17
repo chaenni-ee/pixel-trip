@@ -25,6 +25,9 @@ export function parseAmount(s: string): number {
   return parseFloat(m[1]) * (m[2] ? 10000 : 1);
 }
 
+/** 총 예산을 원화로 (외화로 적었으면 지금 환율로 환산) */
+export const totalKRW = (b: Budget) => (b.totalCur === 'LOCAL' && b.currency ? b.total * (b.rate || 0) : b.total);
+
 export function summarize(b: Budget) {
   let spent = 0, planned = 0;
   const byCat = new Map<ExpenseCategory, number>();
@@ -35,7 +38,7 @@ export function summarize(b: Budget) {
   }
   const cats = EXPENSE_CATS.filter((c) => byCat.get(c.id)).map((c) => ({ ...c, value: byCat.get(c.id)! }))
     .sort((a, b2) => b2.value - a.value);
-  return { spent, planned, all: spent + planned, left: b.total - spent - planned, cats };
+  return { spent, planned, all: spent + planned, left: totalKRW(b) - spent - planned, total: totalKRW(b), cats };
 }
 
 export interface CurrencyInfo {

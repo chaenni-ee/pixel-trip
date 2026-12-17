@@ -75,8 +75,10 @@ export interface Expense {
 }
 
 export interface Budget {
-  /** 총 예산 (원) */
+  /** 총 예산 (totalCur 단위로 적은 그대로) */
   total: number;
+  /** 총 예산을 여행지 통화로 적었으면 'LOCAL' (없으면 원화) */
+  totalCur?: 'KRW' | 'LOCAL';
   people: number;
   /** 여행지 통화 코드 (예: JPY). 비우면 원화만 */
   currency: string;

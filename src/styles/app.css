@@ -704,3 +704,7 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .bg-wallet__local { font-size: 13px; font-weight: 700; color: #fff3a8; white-space: nowrap; }
 .bg-stats .bg-stats__local { font-size: 10px; font-weight: 400; color: #fff3a8; margin-top: 1px; }
 .bg-stats.is-long .bg-stats__local { font-size: 9px; }
+.bg-seg { display: flex; flex: none; box-shadow: inset 0 0 0 3px var(--ink); }
+.bg-seg button { border: 0; background: #fff; padding: 0 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; margin: 3px 0; }
+.bg-seg button:first-child { margin-left: 3px; } .bg-seg button:last-child { margin-right: 3px; }
+.bg-seg button.is-on { background: var(--yellow); }
