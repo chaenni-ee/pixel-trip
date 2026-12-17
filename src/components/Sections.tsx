@@ -5,10 +5,12 @@ import { sfx } from '../lib/sound';
 import { Chip, Diamond, PixelCard } from './pixel/PixelUI';
 import { Sprite } from './pixel/Sprite';
 import { Schedule, type CoreEditRequest } from './Schedule';
+import { Packing } from './Packing';
+import type { PackingTemplateItem } from '../types';
 
 const TABS = [
   { id: 'schedule', label: '일정', icon: '🗓️', stage: 0 },
-  { id: 'packing', label: '준비물', icon: '🎒', stage: 4 },
+  { id: 'packing', label: '준비물', icon: '🎒', stage: 0 },
   { id: 'links', label: '영상·링크', icon: '📺', stage: 5 },
   { id: 'memo', label: '메모', icon: '📝', stage: 0 },
 ] as const;
@@ -19,9 +21,11 @@ interface Props {
   theme: Theme;
   onChange: (fn: (t: Trip) => Trip) => void;
   onEditCore: (req: CoreEditRequest) => void;
+  template: PackingTemplateItem[];
+  onSaveTemplate: (items: PackingTemplateItem[]) => void;
 }
 
-export function Sections({ trip, theme, onChange, onEditCore }: Props) {
+export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTemplate }: Props) {
   const [tab, setTab] = useState<TabId>('schedule');
   const cur = TABS.find((t) => t.id === tab)!;
   return (
@@ -44,6 +48,8 @@ export function Sections({ trip, theme, onChange, onEditCore }: Props) {
       <PixelCard title={cur.label.toUpperCase()} className="section-card" key={tab}>
         {tab === 'schedule' ? (
           <Schedule trip={trip} onChange={onChange} onEditCore={onEditCore} />
+        ) : tab === 'packing' ? (
+          <Packing trip={trip} theme={theme} template={template} onSaveTemplate={onSaveTemplate} onChange={onChange} />
         ) : tab === 'memo' ? (
           <textarea
             className="px-input px-memo"
@@ -70,7 +76,6 @@ export function Sections({ trip, theme, onChange, onEditCore }: Props) {
   );
 }
 
-const preview: Record<'packing' | 'links', string[]> = {
-  packing: ['체크하면 픽셀 효과!', '진행률은 HP바로', '공통 준비물 템플릿 불러오기'],
+const preview: Record<'links', string[]> = {
   links: ['유튜브 링크 → 바로 재생', '대표 영상 음소거 자동재생', '인스타·블로그는 링크 카드로'],
 };

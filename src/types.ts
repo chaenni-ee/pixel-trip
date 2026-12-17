@@ -44,6 +44,12 @@ export interface PackingItem {
   category?: string;
 }
 
+/** 공통 준비물 템플릿 항목 (여행지와 무관하게 저장) */
+export interface PackingTemplateItem {
+  label: string;
+  category: string;
+}
+
 export interface LinkItem {
   id: string;
   url: string;

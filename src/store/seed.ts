@@ -1,6 +1,7 @@
 import type { Trip } from '../types';
 import { uid } from '../lib/id';
 import { toDateStr } from '../lib/dates';
+import { DEFAULT_TEMPLATE, mergeTemplate } from '../lib/packing';
 
 /** 첫 실행 때만 보여 주는 예시 여행 (삭제 가능) */
 export function makeDemoTrip(): Trip {
@@ -31,7 +32,7 @@ export function makeDemoTrip(): Trip {
       { id: uid(), date: d(13), time: '09:00', place: '츠키지 시장 아침', memo: '' },
       { id: uid(), date: d(13), time: '14:00', place: '하라주쿠 · 오모테산도', memo: '' },
       { id: uid(), date: d(15), time: '10:00', place: '센소지', memo: '기모노 대여 10:30' },
-    ], packing: [], links: [], memo: '',
+    ], packing: mergeTemplate([], DEFAULT_TEMPLATE)[0].map((p, i) => ({ ...p, done: i % 3 === 0 })), links: [], memo: '',
     createdAt: now, updatedAt: now,
   };
 }

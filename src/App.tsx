@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { applyTheme, getTheme } from './themes';
 import { useTrips } from './store/useTrips';
+import { usePackingTemplate } from './store/usePackingTemplate';
 import { TripTabs } from './components/TripTabs';
 import { TripForm } from './components/TripForm';
 import { Hero } from './components/Hero';
@@ -15,6 +16,7 @@ import type { CoreEditRequest } from './components/Schedule';
 
 export default function App() {
   const { trips, active, activeId, loaded, setActiveId, addTrip, updateTrip, deleteTrip } = useTrips();
+  const { template, saveTemplate } = usePackingTemplate();
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
@@ -50,7 +52,8 @@ export default function App() {
             <Hero trip={active} theme={theme} onEdit={() => setFormOpen('edit')} />
             <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} editRequest={coreEdit} />
             <Sections trip={active} theme={theme} onChange={(fn) => updateTrip(active.id, fn)}
-              onEditCore={(req) => setCoreEdit({ ...req, n: Date.now() })} />
+              onEditCore={(req) => setCoreEdit({ ...req, n: Date.now() })}
+              template={template} onSaveTemplate={saveTemplate} />
           </div>
         ) : (
           <div className="welcome">
@@ -78,6 +81,7 @@ export default function App() {
         onSubmit={onSubmit}
         onDelete={(id) => { deleteTrip(id); setFormOpen(null); }}
         onPreviewTheme={setPreviewTheme}
+        template={template}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Trip } from '../types';
+import type { PackingTemplateItem, Trip } from '../types';
+import { mergeTemplate } from '../lib/packing';
 import { THEMES } from '../themes';
 import { Modal, Field } from './pixel/Modal';
 import { PixelButton } from './pixel/PixelUI';
@@ -14,14 +15,16 @@ interface Props {
   onSubmit: (trip: Trip) => void;
   onDelete?: (id: string) => void;
   onPreviewTheme: (themeId: string | null) => void;
+  template: PackingTemplateItem[];
 }
 
-export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreviewTheme }: Props) {
+export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreviewTheme, template }: Props) {
   const [name, setName] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [themeId, setThemeId] = useState(THEMES[0].id);
   const [error, setError] = useState('');
+  const [useTpl, setUseTpl] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -30,6 +33,7 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
     setEnd(initial?.endDate ?? '');
     setThemeId(initial?.themeId ?? THEMES[0].id);
     setError('');
+    setUseTpl(true);
   }, [open, initial]);
 
   const close = () => { onPreviewTheme(null); onClose(); };
@@ -41,7 +45,7 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
     const trip: Trip = initial
       ? { ...initial, name: name.trim(), startDate: start, endDate: end, themeId }
       : { id: uid(), name: name.trim(), startDate: start, endDate: end, themeId,
-          flights: [], stays: [], schedule: [], packing: [], links: [], memo: '', createdAt: now, updatedAt: now };
+          flights: [], stays: [], schedule: [], packing: useTpl ? mergeTemplate([], template)[0] : [], links: [], memo: '', createdAt: now, updatedAt: now };
     onPreviewTheme(null);
     onSubmit(trip);
   };
@@ -90,6 +94,12 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
           ))}
         </div>
       </div>
+      {!initial && (
+        <label className="px-check">
+          <input type="checkbox" checked={useTpl} onChange={(e) => setUseTpl(e.target.checked)} />
+          <span>🎒 공통 준비물 템플릿 불러오기 ({template.length}개)</span>
+        </label>
+      )}
       {error && <p className="px-error">⚠ {error}</p>}
     </Modal>
   );

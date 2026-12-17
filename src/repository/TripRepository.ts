@@ -1,4 +1,4 @@
-import type { Trip } from '../types';
+import type { PackingTemplateItem, Trip } from '../types';
 
 /**
  * 저장소 인터페이스. UI는 이 인터페이스만 알고 있다.
@@ -12,4 +12,7 @@ export interface TripRepository {
   deleteTrip(id: string): Promise<void>;
   getActiveTripId(): Promise<string | null>;
   setActiveTripId(id: string | null): Promise<void>;
+  /** 공통 준비물 템플릿 (없으면 null → 기본 템플릿 사용) */
+  getPackingTemplate(): Promise<PackingTemplateItem[] | null>;
+  savePackingTemplate(items: PackingTemplateItem[]): Promise<void>;
 }
