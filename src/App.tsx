@@ -43,7 +43,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar__brand">PIXEL TRIP <OfflineBadge /></span>
+        <span className="topbar__brand">채니리얼트립 <OfflineBadge /></span>
         <button type="button" className="sound-toggle" aria-pressed={sound} onClick={() => setSoundOn(!sound)}>
           {sound ? '♪ ON' : '♪ OFF'}
         </button>

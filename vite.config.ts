@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate', // 새 버전이 배포되면 다음 실행 때 자동 교체
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: '픽셀 트립 - 여행 계획',
-        short_name: '픽셀 트립',
+        name: '채니리얼트립 - 여행 계획',
+        short_name: '채니리얼트립',
         description: '여행지마다 테마가 바뀌는 픽셀아트 여행 계획 앱',
         lang: 'ko',
         start_url: './',
