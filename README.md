@@ -60,3 +60,10 @@ src/
 ## 라이선스 메모
 - 폰트: [Galmuri](https://github.com/quiple/galmuri) — SIL Open Font License 1.1
 - 픽셀 일러스트·캐릭터·아이콘은 모두 이 프로젝트에서 코드로 직접 그린 것
+
+## ☁ Firebase 동기화
+
+1. `src/cloud/config.ts`의 `firebaseConfig`에 Firebase 웹 앱 설정값을 넣으면 상단에 ☁ 로그인 버튼이 생겨요 (비어 있으면 숨김, 기기 저장만).
+2. Firebase 콘솔에서 Authentication(Google, 이메일/비밀번호)과 Firestore를 켜고, `firestore.rules` 내용을 보안 규칙에 붙여 넣어요.
+3. 데이터 위치: `users/{uid}/trips/{여행id}`, `users/{uid}/meta/packingTemplate`. 처음 로그인하면 이 기기의 여행이 자동으로 올라가요.
+4. 로컬 테스트: `VITE_FIREBASE_EMULATOR=1 npm run dev` + `firebase emulators:start --project demo-pixel-trip`.

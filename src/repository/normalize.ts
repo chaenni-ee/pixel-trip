@@ -17,5 +17,6 @@ export function normalizeTrip(raw: Partial<Trip>): Trip {
     memo: raw.memo ?? '',
     createdAt: raw.createdAt ?? now,
     updatedAt: raw.updatedAt ?? now,
+    ...(raw.demo ? { demo: true } : {}),
   };
 }

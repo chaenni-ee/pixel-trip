@@ -602,3 +602,25 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
   .topbar__ver { display: none; }
   .topbar { font-size: 11px; }
 }
+
+/* ───────────── 클라우드 동기화 ───────────── */
+.cloud-btn {
+  position: relative; border: 0; cursor: pointer; background: var(--panel); box-shadow: var(--pb);
+  padding: 3px 7px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; margin: 3px;
+}
+.cloud-btn__txt { font-size: 10px; }
+.cloud-btn.is-on { background: var(--mint); }
+.cloud-btn__dot { width: 6px; height: 6px; background: #2f8f5b; box-shadow: 0 0 0 1px #fff; }
+.cloud { display: grid; gap: 12px; }
+.cloud__intro, .cloud__tip, .cloud__who { margin: 0; font-size: 13px; line-height: 1.55; }
+.cloud__tip { font-size: 11px; color: #6b6f95; }
+.cloud__ok { margin: 0; font-weight: 700; font-size: 16px; color: #2f8f5b; }
+.cloud__notes { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; }
+.cloud__google { font-size: 15px; }
+.g-logo { display: inline-grid; place-items: center; width: 20px; height: 20px; background: #4f8df5; color: #fff; font-size: 12px; box-shadow: 0 0 0 2px var(--ink); margin-right: 4px; }
+.cloud__or { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #6b6f95; }
+.cloud__or::before, .cloud__or::after { content: ''; flex: 1; border-top: 3px dotted #d7d9ea; }
+.cloud__form { display: grid; gap: 10px; }
+.cloud__row { display: flex; gap: 4px; flex-wrap: wrap; }
+.cloud__link { border: 0; background: none; padding: 0; justify-self: start; color: var(--pink-dark); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.cloud__loading { text-align: center; margin: 20px 0; }

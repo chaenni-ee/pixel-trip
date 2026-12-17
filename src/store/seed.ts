@@ -37,6 +37,6 @@ export function makeDemoTrip(): Trip {
       { id: uid(), url: 'https://www.instagram.com/explore/tags/tokyo/', title: '#tokyo 인스타 둘러보기', memo: '사진 스팟 찾기' },
       { id: uid(), url: 'https://section.blog.naver.com/Search/Post.naver?keyword=%EB%8F%84%EC%BF%84%EC%97%AC%ED%96%89', title: '도쿄 여행 블로그 후기', memo: '료칸 후기 위주로' },
     ], memo: '',
-    createdAt: now, updatedAt: now,
+    createdAt: now, updatedAt: now, demo: true,
   };
 }

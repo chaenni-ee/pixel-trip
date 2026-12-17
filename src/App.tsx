@@ -16,6 +16,8 @@ import { PixelTransition } from './components/PixelTransition';
 import { OfflineBadge } from './components/OfflineBadge';
 import { setupPWA } from './lib/pwa';
 import { useToast } from './lib/toast';
+import { CloudButton, CloudSheet } from './components/CloudSheet';
+import { onCloudError, onCloudUpload, startCloud } from './cloud/cloud';
 import type { CoreEditRequest } from './components/Schedule';
 
 export default function App() {
@@ -32,6 +34,13 @@ export default function App() {
   });
   const { template, saveTemplate } = usePackingTemplate(onSaveError);
   const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  useEffect(() => {
+    startCloud();
+    const a = onCloudError(onSaveError);
+    const b = onCloudUpload((n) => toast(`☁ 이 기기의 여행 ${n}개를 클라우드에 올렸어요`));
+    return () => { a(); b(); };
+  }, [onSaveError, toast]);
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
@@ -65,6 +74,7 @@ export default function App() {
         <button type="button" className="sound-toggle" aria-pressed={sound} onClick={() => setSoundOn(!sound)}>
           {sound ? '♪ ON' : '♪ OFF'}
         </button>
+        <CloudButton onClick={() => setCloudOpen(true)} />
         <span className="topbar__ver">2026 VER.</span>
       </header>
 
@@ -105,6 +115,8 @@ export default function App() {
           <button type="button" className="update-bar__later" onClick={() => setApplyUpdate(null)} aria-label="나중에">✕</button>
         </div>
       )}
+
+      <CloudSheet open={cloudOpen} onClose={() => setCloudOpen(false)} />
 
       <PixelTransition themeId={theme.id} color={theme.palette.frame} />
 

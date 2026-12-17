@@ -52,6 +52,13 @@ export class LocalStorageTripRepository implements TripRepository {
     if (id) write(KEY_ACTIVE, id);
     else localStorage.removeItem(KEY_ACTIVE);
   }
+  /** 클라우드 내용을 이 기기에 백업할 때 (로그아웃해도 최근 내용이 남도록) */
+  replaceAll(trips: Trip[], template?: PackingTemplateItem[] | null) {
+    try {
+      writeAll(trips);
+      if (template) write(KEY_TEMPLATE, JSON.stringify(template));
+    } catch { /* 백업 실패는 조용히 무시 — 원본은 클라우드에 있음 */ }
+  }
   async getPackingTemplate() {
     try {
       const raw = localStorage.getItem(KEY_TEMPLATE);

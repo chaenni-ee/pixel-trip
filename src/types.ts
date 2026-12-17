@@ -73,4 +73,6 @@ export interface Trip {
   memo: string;
   createdAt: number;
   updatedAt: number;
+  /** 첫 실행 때 자동으로 들어간 예시 여행 (손대지 않았으면 클라우드에 올리지 않음) */
+  demo?: boolean;
 }
