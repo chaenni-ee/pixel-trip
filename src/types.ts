@@ -55,6 +55,8 @@ export interface LinkItem {
   url: string;
   title: string;
   memo: string;
+  /** 대표 영상(여행지를 열면 맨 먼저 자동재생) */
+  featured?: boolean;
 }
 
 export interface Trip {

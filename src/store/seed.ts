@@ -32,7 +32,11 @@ export function makeDemoTrip(): Trip {
       { id: uid(), date: d(13), time: '09:00', place: '츠키지 시장 아침', memo: '' },
       { id: uid(), date: d(13), time: '14:00', place: '하라주쿠 · 오모테산도', memo: '' },
       { id: uid(), date: d(15), time: '10:00', place: '센소지', memo: '기모노 대여 10:30' },
-    ], packing: mergeTemplate([], DEFAULT_TEMPLATE)[0].map((p, i) => ({ ...p, done: i % 3 === 0 })), links: [], memo: '',
+    ], packing: mergeTemplate([], DEFAULT_TEMPLATE)[0].map((p, i) => ({ ...p, done: i % 3 === 0 }))
+    , links: [
+      { id: uid(), url: 'https://www.instagram.com/explore/tags/tokyo/', title: '#tokyo 인스타 둘러보기', memo: '사진 스팟 찾기' },
+      { id: uid(), url: 'https://section.blog.naver.com/Search/Post.naver?keyword=%EB%8F%84%EC%BF%84%EC%97%AC%ED%96%89', title: '도쿄 여행 블로그 후기', memo: '료칸 후기 위주로' },
+    ], memo: '',
     createdAt: now, updatedAt: now,
   };
 }

@@ -6,6 +6,11 @@ import { fmtRange } from '../lib/dates';
 import { Badge, Bubble, PixelButton, PixelTitle, Twinkle } from './pixel/PixelUI';
 import { Sprite } from './pixel/Sprite';
 import { Scene } from './Stage';
+import { HeroVideo } from './HeroVideo';
+import { videoQueue } from '../lib/links';
+import { sfx } from '../lib/sound';
+
+const TV_KEY = 'pixeltrip:v1:heroTv';
 
 export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit: () => void }) {
   const [now, setNow] = useState(() => new Date());
@@ -14,6 +19,13 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
     return () => window.clearInterval(t);
   }, []);
   const cd = getCountdown(trip, now);
+  const queue = videoQueue(trip.links).map((v) => ({ id: v.id, title: v.link.title }));
+  const [tvOn, setTvOn] = useState(() => localStorage.getItem(TV_KEY) !== 'off');
+  const showTv = tvOn && queue.length > 0;
+  const toggleTv = () => {
+    sfx('click');
+    setTvOn((v) => { localStorage.setItem(TV_KEY, v ? 'off' : 'on'); return !v; });
+  };
 
   return (
     <section className="hero">
@@ -26,14 +38,19 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
         </div>
         <PixelTitle>{trip.name}</PixelTitle>
         <p className="hero__dates">{fmtRange(trip.startDate, trip.endDate)}</p>
-        <div className="hero__stage">
+        {showTv && <HeroVideo queue={queue} />}
+        <div className={`hero__stage ${showTv ? 'is-compact' : ''}`}>
           <Scene theme={theme} />
           <div className="hero__char">
             <Bubble>{cd.sub ?? theme.greeting}</Bubble>
             <Sprite sprite={theme.character} scale={4} title={`${theme.name} 캐릭터`} className="bob" />
           </div>
         </div>
-        <PixelButton variant="white" size="sm" className="hero__edit" onClick={onEdit} aria-label="여행지 수정">✎ 수정</PixelButton>
+        {queue.length > 0 && (
+          <PixelButton variant={tvOn ? 'pink' : 'white'} size="sm" sound={false} className="hero__tool hero__tool--tv"
+            onClick={toggleTv} aria-pressed={tvOn} aria-label={tvOn ? 'TV 끄기' : 'TV 켜기'} title={tvOn ? 'TV 끄기' : 'TV 켜기'}>📺</PixelButton>
+        )}
+        <PixelButton variant="white" size="sm" className="hero__tool hero__tool--edit" onClick={onEdit} aria-label="여행지 수정" title="여행지 수정">✎</PixelButton>
       </div>
     </section>
   );
