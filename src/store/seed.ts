@@ -37,6 +37,15 @@ export function makeDemoTrip(): Trip {
       { id: uid(), url: 'https://www.instagram.com/explore/tags/tokyo/', title: '#tokyo 인스타 둘러보기', memo: '사진 스팟 찾기' },
       { id: uid(), url: 'https://section.blog.naver.com/Search/Post.naver?keyword=%EB%8F%84%EC%BF%84%EC%97%AC%ED%96%89', title: '도쿄 여행 블로그 후기', memo: '료칸 후기 위주로' },
     ], memo: '',
+    budget: {
+      total: 1500000, people: 2, currency: 'JPY', rate: 9.2,
+      items: [
+        { id: uid(), title: '왕복 항공권 2명', category: 'flight', amount: 520000, cur: 'KRW' },
+        { id: uid(), title: '시부야 호텔 3박', category: 'stay', amount: 48000, cur: 'LOCAL', memo: '선결제' },
+        { id: uid(), title: '스카이 전망대', category: 'tour', amount: 6000, cur: 'LOCAL', planned: true, date: d(12) },
+        { id: uid(), title: '스이카 충전', category: 'transport', amount: 5000, cur: 'LOCAL', planned: true, date: d(12) },
+      ],
+    },
     createdAt: now, updatedAt: now, demo: true,
   };
 }

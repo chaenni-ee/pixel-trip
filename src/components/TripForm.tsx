@@ -1,3 +1,4 @@
+import { emptyBudget } from '../repository/normalize';
 import { useState } from 'react';
 import { useOnOpen } from '../lib/useOnOpen';
 import type { PackingTemplateItem, Trip } from '../types';
@@ -47,7 +48,7 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
     const trip: Trip = initial
       ? { ...initial, name: name.trim(), startDate: start, endDate: end, themeId }
       : { id: uid(), name: name.trim(), startDate: start, endDate: end, themeId,
-          flights: [], stays: [], schedule: [], packing: useTpl ? mergeTemplate([], template)[0] : [], links: [], memo: '', createdAt: now, updatedAt: now };
+          flights: [], stays: [], schedule: [], packing: useTpl ? mergeTemplate([], template)[0] : [], links: [], memo: '', budget: emptyBudget(), createdAt: now, updatedAt: now };
     onPreviewTheme(null);
     onSubmit(trip);
     return true;

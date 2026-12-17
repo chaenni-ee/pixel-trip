@@ -1,5 +1,5 @@
 // 8비트 효과음 (WebAudio, 외부 파일 없음). 설정은 localStorage에 저장.
-type Sfx = 'click' | 'switch' | 'check' | 'copy' | 'open' | 'error';
+type Sfx = 'click' | 'switch' | 'check' | 'copy' | 'open' | 'error' | 'coin';
 
 const KEY = 'pixeltrip:v1:sound';
 let enabled = localStorage.getItem(KEY) !== 'off';
@@ -24,6 +24,7 @@ const NOTES: Record<Sfx, [number, number][]> = {
   check: [[784, 0.05], [1046, 0.09]],
   copy: [[988, 0.04], [1318, 0.07]],
   error: [[220, 0.12]],
+  coin: [[988, 0.05], [1319, 0.16]],
 };
 
 export function sfx(name: Sfx) {

@@ -59,6 +59,32 @@ export interface LinkItem {
   featured?: boolean;
 }
 
+export type ExpenseCategory = 'flight' | 'stay' | 'food' | 'transport' | 'tour' | 'shopping' | 'etc';
+
+export interface Expense {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  /** KRW: 원화, LOCAL: 여행지 통화(budget.currency) */
+  cur: 'KRW' | 'LOCAL';
+  /** true면 아직 안 쓴 '예정' 지출 */
+  planned?: boolean;
+  date?: string;
+  memo?: string;
+}
+
+export interface Budget {
+  /** 총 예산 (원) */
+  total: number;
+  people: number;
+  /** 여행지 통화 코드 (예: JPY). 비우면 원화만 */
+  currency: string;
+  /** 여행지 통화 1단위 = 몇 원 */
+  rate: number;
+  items: Expense[];
+}
+
 export interface Trip {
   id: string;
   name: string;
@@ -71,6 +97,7 @@ export interface Trip {
   packing: PackingItem[];
   links: LinkItem[];
   memo: string;
+  budget: Budget;
   createdAt: number;
   updatedAt: number;
   /** 첫 실행 때 자동으로 들어간 예시 여행 (손대지 않았으면 클라우드에 올리지 않음) */

@@ -252,14 +252,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* ───────────── 컨트롤 패널 탭 ───────────── */
 .panel {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
   background: var(--panel); margin: 10px -4px 14px; padding: 10px 8px 12px;
   border-top: 4px solid var(--frame-dark); border-bottom: 4px solid var(--frame-dark);
 }
 .panel__tab {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   border: 3px solid var(--ink); border-radius: 999px; cursor: pointer;
-  background: var(--frame); padding: 5px 2px; font-size: 12px; font-weight: 700;
+  background: var(--frame); padding: 5px 1px; font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: -.3px;
   box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), inset 0 3px 0 rgba(255,255,255,.5);
   transition: transform .06s steps(2);
 }
@@ -624,3 +624,65 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .cloud__row { display: flex; gap: 4px; flex-wrap: wrap; }
 .cloud__link { border: 0; background: none; padding: 0; justify-self: start; color: var(--pink-dark); font-size: 12px; text-decoration: underline; cursor: pointer; }
 .cloud__loading { text-align: center; margin: 20px 0; }
+
+/* ───────────── 예산 ───────────── */
+.bg { display: grid; gap: 14px; }
+.bg-wallet { background: #2a2350; color: #fff; padding: 12px; box-shadow: var(--pb); display: grid; gap: 10px; }
+.bg-wallet__top { display: flex; align-items: center; gap: 10px; }
+.bg-wallet__coin {
+  width: 28px; height: 28px; flex: none; background: #ffd84d;
+  box-shadow: inset -4px -4px 0 #d9a520, inset 4px 4px 0 #fff3a8, 0 0 0 3px #2a2350, 0 0 0 5px #ffd84d;
+  animation: coinspin 1.2s steps(4) infinite;
+}
+@keyframes coinspin { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.35); } }
+.bg-wallet__nums { flex: 1; display: grid; min-width: 0; }
+.bg-wallet__label { font-size: 11px; color: #c9c2ff; }
+.bg-wallet__left { font-family: var(--font-big); font-size: 24px; color: #ffd84d; text-shadow: 2px 2px 0 #000; overflow-wrap: anywhere; }
+.bg-wallet.is-over .bg-wallet__left { color: #ff6b7d; }
+.bg-bar { position: relative; height: 18px; background: #14102c; box-shadow: 0 0 0 3px #fff; display: flex; overflow: hidden; }
+.bg-bar__spent { background: repeating-linear-gradient(90deg, #ffd84d 0 8px, #f0bd25 8px 10px); transition: width .3s steps(6); }
+.bg-bar__plan { background: repeating-linear-gradient(45deg, #ffd84d55 0 4px, transparent 4px 8px); transition: width .3s steps(6); }
+.bg-bar__over { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-big); font-size: 13px; color: #fff; background: #ff6b7dcc; animation: blink .8s steps(2) infinite; }
+.bg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.bg-stats div { background: #3b3270; padding: 5px 6px; }
+.bg-stats dt { font-size: 10px; color: #c9c2ff; }
+.bg-stats dd { margin: 0; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.bg-wallet__sub { margin: 0; font-size: 11px; color: #e3deff; }
+.bg-stack { display: flex; height: 12px; box-shadow: var(--pb); gap: 2px; background: var(--ink); }
+.bg-stack span { min-width: 4px; }
+.bg-catlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.bg-catchip {
+  width: 100%; display: flex; align-items: center; gap: 6px; border: 0; background: #f4f3ff; padding: 5px 8px;
+  font-size: 12px; cursor: pointer; text-align: left;
+}
+.bg-catchip.is-on { background: #fff1b3; box-shadow: inset 0 0 0 2px var(--ink); }
+.bg-catchip i { width: 10px; height: 10px; flex: none; box-shadow: 0 0 0 2px var(--ink); }
+.bg-catchip b { margin-left: auto; font-size: 12px; }
+.bg-catchip small { width: 34px; text-align: right; color: #6b6f95; }
+.bg-add { display: grid; gap: 8px; background: #fffbe6; padding: 10px; box-shadow: var(--pb); }
+.bg-add__cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.bg-cat { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #d7d9ea; padding: 4px 0 3px; display: grid; justify-items: center; cursor: pointer; font-size: 16px; }
+.bg-cat small { font-size: 10px; }
+.bg-cat.is-on { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); transform: translateY(-2px); }
+.bg-add__row { display: flex; gap: 6px; align-items: stretch; }
+.bg-add__amt { flex: 1; min-width: 0; }
+.bg-cur { border: 0; background: var(--mint); box-shadow: inset 0 0 0 3px var(--ink); font-weight: 700; padding: 0 10px; cursor: pointer; font-size: 13px; min-width: 52px; }
+.bg-add__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bg-plan { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.bg-conv { font-size: 12px; font-weight: 700; color: var(--pink-dark); }
+.bg-clear { margin-left: auto; border: 0; background: none; text-decoration: underline; font-size: 11px; cursor: pointer; color: var(--pink-dark); }
+.bg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bg-item { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: #fff; box-shadow: var(--pb); padding: 8px; cursor: pointer; text-align: left; }
+.bg-item.is-plan { background: repeating-linear-gradient(45deg, #fff 0 6px, #f4f3ff 6px 12px); }
+.bg-item.is-plan .bg-item__amt { color: #6b6f95; }
+.bg-item__icon { width: 30px; height: 30px; flex: none; display: grid; place-items: center; font-size: 16px; box-shadow: 0 0 0 2px var(--ink); }
+.bg-item__text { flex: 1; min-width: 0; display: grid; }
+.bg-item__text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg-item__text small { font-size: 11px; color: #6b6f95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg-item__amt { display: grid; text-align: right; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.bg-item__amt small { font-size: 10px; color: #6b6f95; font-weight: 400; }
+.bg-people { display: flex; align-items: center; gap: 12px; }
+.bg-people strong { min-width: 40px; text-align: center; }
+.bg-curs { display: flex; flex-wrap: wrap; gap: 4px; }
+.bg-curchip { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #d7d9ea; padding: 5px 8px; font-size: 12px; cursor: pointer; }
+.bg-curchip.is-on { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); font-weight: 700; }

@@ -6,11 +6,13 @@ import { PixelCard } from './pixel/PixelUI';
 import { Schedule, type CoreEditRequest } from './Schedule';
 import { Packing } from './Packing';
 import { Links } from './Links';
+import { Budget } from './Budget';
 import type { PackingTemplateItem } from '../types';
 
 const TABS = [
   { id: 'schedule', label: '일정', icon: '🗓️' },
   { id: 'packing', label: '준비물', icon: '🎒' },
+  { id: 'budget', label: '예산', icon: '💰' },
   { id: 'links', label: '영상·링크', icon: '📺' },
   { id: 'memo', label: '메모', icon: '📝' },
 ] as const;
@@ -50,6 +52,8 @@ export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTe
           <Schedule trip={trip} onChange={onChange} onEditCore={onEditCore} />
         ) : tab === 'packing' ? (
           <Packing trip={trip} theme={theme} template={template} onSaveTemplate={onSaveTemplate} onChange={onChange} />
+        ) : tab === 'budget' ? (
+          <Budget trip={trip} onChange={onChange} />
         ) : tab === 'links' ? (
           <Links trip={trip} onChange={onChange} />
         ) : tab === 'memo' ? (
