@@ -8,7 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate', // 새 버전이 배포되면 다음 실행 때 자동 교체
+      // 'prompt': 새 버전이 배포돼도 입력 중에 저절로 새로고침하지 않음 → '업데이트' 버튼 또는 앱을 다시 열 때 적용
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: '채니리얼트립 - 여행 계획',

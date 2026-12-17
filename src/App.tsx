@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { applyTheme, getTheme } from './themes';
 import { useTrips } from './store/useTrips';
 import { usePackingTemplate } from './store/usePackingTemplate';
@@ -19,15 +19,28 @@ import { useToast } from './lib/toast';
 import type { CoreEditRequest } from './components/Schedule';
 
 export default function App() {
-  const { trips, active, activeId, loaded, setActiveId, addTrip, updateTrip, deleteTrip } = useTrips();
-  const { template, saveTemplate } = usePackingTemplate();
+  const toast = useToast();
+  const [saved, setSaved] = useState(0); // 저장 표시 깜빡임용
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const onSaveError = useCallback((msg: string) => {
+    setSaveError(msg);
+    toast(`⚠ 저장 실패: ${msg}`);
+  }, [toast]);
+  const { trips, active, activeId, loaded, setActiveId, addTrip, updateTrip, deleteTrip } = useTrips({
+    onSaved: () => { setSaved(Date.now()); setSaveError(null); },
+    onError: onSaveError,
+  });
+  const { template, saveTemplate } = usePackingTemplate(onSaveError);
+  const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
   const [coreEdit, setCoreEdit] = useState<(CoreEditRequest & { n: number }) | null>(null);
   useEffect(() => onSoundChange(setSound), []);
-  const toast = useToast();
-  useEffect(() => setupPWA(() => toast('📦 이제 오프라인에서도 열 수 있어요')), [toast]);
+  useEffect(() => setupPWA({
+    onOfflineReady: () => toast('📦 이제 오프라인에서도 열 수 있어요'),
+    onNeedRefresh: (apply) => setApplyUpdate(() => apply),
+  }), [toast]);
 
   const theme = getTheme(previewTheme ?? active?.themeId);
   useEffect(() => applyTheme(theme), [theme]);
@@ -43,11 +56,16 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar__brand">채니리얼트립 <OfflineBadge /></span>
+        <span className="topbar__brand">
+          채니리얼트립 <OfflineBadge />
+          {saveError
+            ? <span className="save-state is-error" role="alert" title={saveError}>⚠ 저장 안 됨</span>
+            : saved > 0 && <span key={saved} className="save-state" role="status">✓ 저장됨</span>}
+        </span>
         <button type="button" className="sound-toggle" aria-pressed={sound} onClick={() => setSoundOn(!sound)}>
           {sound ? '♪ ON' : '♪ OFF'}
         </button>
-        <span>2026 VER.</span>
+        <span className="topbar__ver">2026 VER.</span>
       </header>
 
       <main className="cabinet">
@@ -79,6 +97,14 @@ export default function App() {
         </div>
         <Floor />
       </footer>
+
+      {applyUpdate && (
+        <div className="update-bar" role="status">
+          <span>✨ 새 버전이 있어요</span>
+          <PixelButton size="sm" onClick={applyUpdate}>업데이트</PixelButton>
+          <button type="button" className="update-bar__later" onClick={() => setApplyUpdate(null)} aria-label="나중에">✕</button>
+        </div>
+      )}
 
       <PixelTransition themeId={theme.id} color={theme.palette.frame} />
 

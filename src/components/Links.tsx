@@ -7,6 +7,7 @@ import { sfx } from '../lib/sound';
 import { useToast } from '../lib/toast';
 import { PixelButton } from './pixel/PixelUI';
 import { Field, Modal } from './pixel/Modal';
+import { useOnOpen } from '../lib/useOnOpen';
 
 interface Props {
   trip: Trip;
@@ -168,15 +169,21 @@ function LinkEditor({ item, onClose, onSave, onDelete }: {
   item: LinkItem | null; onClose: () => void; onSave: (i: LinkItem) => void; onDelete: (id: string) => void;
 }) {
   const [d, setD] = useState<LinkItem | null>(item);
-  useEffect(() => setD(item), [item]);
-  if (!d) return null;
+  const toast = useToast();
+  useOnOpen(!!item, item, () => setD(item));
+  if (!d || !item) return null;
+  const build = (): LinkItem => ({ ...d, url: normalizeUrl(d.url) || d.url, title: d.title.trim(), memo: d.memo.trim() });
+  const dismiss = () => {
+    const v = build();
+    if (item && JSON.stringify(v) !== JSON.stringify(item)) { onSave(v); toast('💾 닫으면서 자동 저장했어요'); } else onClose();
+  };
   return (
-    <Modal open={!!item} title="링크 수정" onClose={onClose}
+    <Modal open={!!item} title="링크 수정" onClose={dismiss}
       footer={<>
         <PixelButton variant="white" size="sm" sound="error" onClick={() => confirm('이 링크를 삭제할까요?') && onDelete(d.id)}>삭제</PixelButton>
         <span style={{ flex: 1 }} />
         <PixelButton variant="white" onClick={onClose}>취소</PixelButton>
-        <PixelButton sound="check" onClick={() => onSave({ ...d, url: normalizeUrl(d.url) || d.url, title: d.title.trim(), memo: d.memo.trim() })}>저장</PixelButton>
+        <PixelButton sound="check" onClick={() => onSave(build())}>저장</PixelButton>
       </>}>
       <Field label="제목"><input className="px-input" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} /></Field>
       <Field label="메모"><input className="px-input" value={d.memo} maxLength={80} placeholder="예) 3분부터 맛집 소개" onChange={(e) => setD({ ...d, memo: e.target.value })} /></Field>

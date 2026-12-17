@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useOnOpen } from '../lib/useOnOpen';
 import type { PackingTemplateItem, Trip } from '../types';
 import { mergeTemplate } from '../lib/packing';
 import { THEMES } from '../themes';
@@ -7,6 +8,7 @@ import { PixelButton } from './pixel/PixelUI';
 import { Sprite } from './pixel/Sprite';
 import { uid } from '../lib/id';
 import { sfx } from '../lib/sound';
+import { useToast } from '../lib/toast';
 
 interface Props {
   open: boolean;
@@ -26,21 +28,21 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
   const [error, setError] = useState('');
   const [useTpl, setUseTpl] = useState(true);
 
-  useEffect(() => {
-    if (!open) return;
+  useOnOpen(open, initial?.id, () => {
     setName(initial?.name ?? '');
     setStart(initial?.startDate ?? '');
     setEnd(initial?.endDate ?? '');
     setThemeId(initial?.themeId ?? THEMES[0].id);
     setError('');
     setUseTpl(true);
-  }, [open, initial]);
+  });
 
   const close = () => { onPreviewTheme(null); onClose(); };
+  const toast = useToast();
 
   const submit = () => {
-    if (!name.trim()) { setError('여행지 이름을 입력해 주세요'); sfx('error'); return; }
-    if (start && end && end < start) { setError('끝나는 날이 시작일보다 빨라요'); sfx('error'); return; }
+    if (!name.trim()) { setError('여행지 이름을 입력해 주세요'); sfx('error'); return false; }
+    if (start && end && end < start) { setError('끝나는 날이 시작일보다 빨라요'); sfx('error'); return false; }
     const now = Date.now();
     const trip: Trip = initial
       ? { ...initial, name: name.trim(), startDate: start, endDate: end, themeId }
@@ -48,13 +50,23 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
           flights: [], stays: [], schedule: [], packing: useTpl ? mergeTemplate([], template)[0] : [], links: [], memo: '', createdAt: now, updatedAt: now };
     onPreviewTheme(null);
     onSubmit(trip);
+    return true;
+  };
+
+  /** ✕·바깥 누르기·Esc: 이름을 적었으면 자동 저장 ('취소' 버튼만 버림) */
+  const dismiss = () => {
+    const changed = initial
+      ? name.trim() !== initial.name || start !== initial.startDate || end !== initial.endDate || themeId !== initial.themeId
+      : !!name.trim();
+    if (!changed) { close(); return; }
+    if (submit()) toast('💾 닫으면서 자동 저장했어요');
   };
 
   return (
     <Modal
       open={open}
       title={initial ? '여행지 수정' : '새 여행지'}
-      onClose={close}
+      onClose={dismiss}
       footer={
         <>
           {initial && onDelete && (

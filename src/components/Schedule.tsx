@@ -6,6 +6,8 @@ import { uid } from '../lib/id';
 import { sfx } from '../lib/sound';
 import { Badge, Diamond, PixelButton } from './pixel/PixelUI';
 import { Field, Modal } from './pixel/Modal';
+import { useToast } from '../lib/toast';
+import { useOnOpen } from '../lib/useOnOpen';
 
 export type CoreEditRequest = { kind: 'flight' | 'stay'; id: string };
 
@@ -130,16 +132,21 @@ function ScheduleEditor({ open, initial, defaultDate, onClose, onSave, onDelete 
 }) {
   const [d, setD] = useState<ScheduleItem>({ id: '', date: '', time: '', place: '', memo: '' });
   const [err, setErr] = useState('');
-  useEffect(() => {
-    if (open) { setD(initial ?? { id: uid(), date: defaultDate, time: '', place: '', memo: '' }); setErr(''); }
-  }, [open, initial, defaultDate]);
+  useOnOpen(open, initial, () => { setD(initial ?? { id: uid(), date: defaultDate, time: '', place: '', memo: '' }); setErr(''); });
   const set = (k: keyof ScheduleItem) => (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setD((p) => ({ ...p, [k]: ev.target.value }));
   const submit = () => {
     if (!d.place.trim()) { setErr('장소나 할 일을 적어 주세요'); sfx('error'); return; }
     onSave({ ...d, place: d.place.trim(), memo: d.memo.trim() });
   };
+  const toast = useToast();
+  const dismiss = () => {
+    const v = { ...d, place: d.place.trim(), memo: d.memo.trim() };
+    // 장소가 비어 있으면 저장할 수 없으니 그냥 닫음 (수정 중이었다면 원래 내용 유지)
+    const changed = !!v.place && (initial ? JSON.stringify(v) !== JSON.stringify(initial) : true);
+    if (changed) { onSave(v); toast('💾 닫으면서 자동 저장했어요'); } else onClose();
+  };
   return (
-    <Modal open={open} title={initial ? '일정 수정' : '일정 추가'} onClose={onClose}
+    <Modal open={open} title={initial ? '일정 수정' : '일정 추가'} onClose={dismiss}
       footer={<>
         {initial && <PixelButton variant="white" size="sm" sound="error" onClick={() => confirm('이 일정을 삭제할까요?') && onDelete(initial.id)}>삭제</PixelButton>}
         <span style={{ flex: 1 }} />
