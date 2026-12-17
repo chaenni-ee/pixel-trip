@@ -5,12 +5,12 @@
  * 비어 있으면 로그인 기능이 숨겨지고, 지금처럼 이 기기에만 저장돼요.
  */
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAzJoAFCgYl3CKpfY5zoztpxw6DR2ar9hg',
+  authDomain: 'chaenni-trip.firebaseapp.com',
+  projectId: 'chaenni-trip',
+  storageBucket: 'chaenni-trip.firebasestorage.app',
+  messagingSenderId: '184169510304',
+  appId: '1:184169510304:web:4154336bea89e7554ae0c5',
 };
 
 /** 개발용: VITE_FIREBASE_EMULATOR=1 이면 내 컴퓨터의 Firebase 에뮬레이터에 연결 */
