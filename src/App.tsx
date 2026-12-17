@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { applyTheme, getTheme } from './themes';
+import { useTrips } from './store/useTrips';
+import { TripTabs } from './components/TripTabs';
+import { TripForm } from './components/TripForm';
+import { Hero } from './components/Hero';
+import { CoreCards } from './components/CoreCards';
+import { Sections } from './components/Sections';
+import { Floor } from './components/Stage';
+import { Bubble, PixelButton, PixelTitle, Twinkle } from './components/pixel/PixelUI';
+import { Sprite } from './components/pixel/Sprite';
+import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
+import type { Trip } from './types';
+
+export default function App() {
+  const { trips, active, activeId, loaded, setActiveId, addTrip, updateTrip, deleteTrip } = useTrips();
+  const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
+  const [previewTheme, setPreviewTheme] = useState<string | null>(null);
+  const [sound, setSound] = useState(isSoundOn());
+  useEffect(() => onSoundChange(setSound), []);
+
+  const theme = getTheme(previewTheme ?? active?.themeId);
+  useEffect(() => applyTheme(theme), [theme]);
+
+  const onSubmit = (trip: Trip) => {
+    if (formOpen === 'edit') updateTrip(trip.id, trip);
+    else addTrip(trip);
+    setFormOpen(null);
+  };
+
+  if (!loaded) return null;
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <span>PIXEL TRIP</span>
+        <button type="button" className="sound-toggle" aria-pressed={sound} onClick={() => setSoundOn(!sound)}>
+          {sound ? '♪ ON' : '♪ OFF'}
+        </button>
+        <span>2026 VER.</span>
+      </header>
+
+      <main className="cabinet">
+        <TripTabs trips={trips} activeId={activeId} onSelect={setActiveId} onAdd={() => setFormOpen('new')} />
+
+        {active ? (
+          <div className="trip-view" key={active.id}>
+            <Hero trip={active} theme={theme} onEdit={() => setFormOpen('edit')} />
+            <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} />
+            <Sections trip={active} theme={theme} onMemo={(memo) => updateTrip(active.id, { memo })} />
+          </div>
+        ) : (
+          <div className="welcome">
+            <Twinkle size={4} />
+            <PixelTitle>여행을 시작해요</PixelTitle>
+            <Bubble>첫 여행지를 추가해 볼까?</Bubble>
+            <Sprite sprite={theme.character} scale={6} className="bob" />
+            <PixelButton onClick={() => setFormOpen('new')}>+ 새 여행지</PixelButton>
+          </div>
+        )}
+      </main>
+
+      <footer className="ground">
+        <div className="ground__walker">
+          <Bubble className="px-bubble--mini">♥</Bubble>
+          <Sprite sprite={theme.character} scale={3} />
+        </div>
+        <Floor />
+      </footer>
+
+      <TripForm
+        open={formOpen !== null}
+        initial={formOpen === 'edit' ? active : null}
+        onClose={() => setFormOpen(null)}
+        onSubmit={onSubmit}
+        onDelete={(id) => { deleteTrip(id); setFormOpen(null); }}
+        onPreviewTheme={setPreviewTheme}
+      />
+    </div>
+  );
+}

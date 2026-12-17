@@ -1,0 +1,31 @@
+import type { Trip } from '../types';
+import { uid } from '../lib/id';
+import { toDateStr } from '../lib/dates';
+
+/** 첫 실행 때만 보여 주는 예시 여행 (삭제 가능) */
+export function makeDemoTrip(): Trip {
+  const base = new Date();
+  const d = (n: number) => { const x = new Date(base); x.setDate(x.getDate() + n); return toDateStr(x); };
+  const now = Date.now();
+  return {
+    id: uid(),
+    name: '도쿄',
+    startDate: d(12),
+    endDate: d(16),
+    themeId: 'city',
+    flights: [
+      { id: uid(), direction: 'outbound', airline: '픽셀항공', flightNo: 'PX701', departAt: `${d(12)}T08:30`, departAirport: 'ICN 인천', departTerminal: 'T1',
+        arriveAt: `${d(12)}T10:50`, arriveAirport: 'NRT 나리타', arriveTerminal: 'T2', bookingRef: 'ABC123' },
+      { id: uid(), direction: 'return', airline: '픽셀항공', flightNo: 'PX702', departAt: `${d(16)}T18:20`, departAirport: 'NRT 나리타', departTerminal: 'T2',
+        arriveAt: `${d(16)}T21:00`, arriveAirport: 'ICN 인천', arriveTerminal: 'T1', bookingRef: 'ABC123' },
+    ],
+    stays: [
+      { id: uid(), name: '시부야 픽셀 호텔', checkInDate: d(12), checkInTime: '15:00', checkOutDate: d(14), checkOutTime: '11:00',
+        address: '1-2-3 Dogenzaka, Shibuya, Tokyo', bookingRef: 'HTL-88421', mapUrl: '' },
+      { id: uid(), name: '아사쿠사 료칸', checkInDate: d(14), checkInTime: '16:00', checkOutDate: d(16), checkOutTime: '10:00',
+        address: '2-3-1 Asakusa, Taito, Tokyo', bookingRef: 'RK-5509', mapUrl: '' },
+    ],
+    schedule: [], packing: [], links: [], memo: '',
+    createdAt: now, updatedAt: now,
+  };
+}

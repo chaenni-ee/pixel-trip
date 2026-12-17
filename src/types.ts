@@ -1,0 +1,68 @@
+// ── 데이터 모델 (여행지 단위) ─────────────────────────────
+// 날짜는 'YYYY-MM-DD', 시각은 'HH:mm', 일시는 'YYYY-MM-DDTHH:mm' (현지 시각 기준 문자열)
+
+export type FlightDirection = 'outbound' | 'return' | 'other';
+
+export interface Flight {
+  id: string;
+  direction: FlightDirection;
+  airline: string;
+  flightNo: string;
+  departAt: string; // YYYY-MM-DDTHH:mm
+  departAirport: string;
+  departTerminal: string;
+  arriveAt: string;
+  arriveAirport: string;
+  arriveTerminal: string;
+  bookingRef: string;
+}
+
+export interface Stay {
+  id: string;
+  name: string;
+  checkInDate: string;
+  checkInTime: string;
+  checkOutDate: string;
+  checkOutTime: string;
+  address: string;
+  bookingRef: string;
+  mapUrl: string;
+}
+
+export interface ScheduleItem {
+  id: string;
+  date: string;
+  time: string;
+  place: string;
+  memo: string;
+}
+
+export interface PackingItem {
+  id: string;
+  label: string;
+  done: boolean;
+  category?: string;
+}
+
+export interface LinkItem {
+  id: string;
+  url: string;
+  title: string;
+  memo: string;
+}
+
+export interface Trip {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  themeId: string;
+  flights: Flight[];
+  stays: Stay[];
+  schedule: ScheduleItem[];
+  packing: PackingItem[];
+  links: LinkItem[];
+  memo: string;
+  createdAt: number;
+  updatedAt: number;
+}

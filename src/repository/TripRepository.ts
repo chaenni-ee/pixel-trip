@@ -1,0 +1,15 @@
+import type { Trip } from '../types';
+
+/**
+ * 저장소 인터페이스. UI는 이 인터페이스만 알고 있다.
+ * 나중에 Firebase(Firestore)로 옮길 때는 같은 인터페이스를 구현하는
+ * FirebaseTripRepository 를 만들고 repository/index.ts 에서 교체하면 된다.
+ * (그래서 전부 Promise 기반)
+ */
+export interface TripRepository {
+  listTrips(): Promise<Trip[]>;
+  saveTrip(trip: Trip): Promise<void>;
+  deleteTrip(id: string): Promise<void>;
+  getActiveTripId(): Promise<string | null>;
+  setActiveTripId(id: string | null): Promise<void>;
+}
