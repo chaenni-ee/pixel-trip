@@ -17,6 +17,7 @@ export function normalizeTrip(raw: Partial<Trip>): Trip {
     packing: raw.packing ?? [],
     links: raw.links ?? [],
     memo: raw.memo ?? '',
+    images: raw.images ?? [],
     budget: { ...emptyBudget(), ...(raw.budget ?? {}), items: raw.budget?.items ?? [] },
     createdAt: raw.createdAt ?? now,
     updatedAt: raw.updatedAt ?? now,

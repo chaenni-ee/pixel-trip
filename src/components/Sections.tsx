@@ -7,6 +7,7 @@ import { Schedule, type CoreEditRequest } from './Schedule';
 import { Packing } from './Packing';
 import { Links } from './Links';
 import { Budget } from './Budget';
+import { MemoImages } from './MemoImages';
 import type { PackingTemplateItem } from '../types';
 
 const TABS = [
@@ -64,6 +65,7 @@ export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTe
                 onChange={(e) => { const memo = e.target.value; onChange((t) => ({ ...t, memo })); }}
                 rows={4}
               />
+              <MemoImages trip={trip} onChange={onChange} />
             </section>
             <Links trip={trip} onChange={onChange} />
           </div>

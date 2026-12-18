@@ -6,11 +6,8 @@ import { fmtRange } from '../lib/dates';
 import { Badge, Bubble, PixelButton, PixelTitle, Twinkle } from './pixel/PixelUI';
 import { Sprite } from './pixel/Sprite';
 import { Scene } from './Stage';
-import { HeroVideo } from './HeroVideo';
-import { videoQueue } from '../lib/links';
 import { sfx } from '../lib/sound';
 
-const TV_KEY = 'pixeltrip:v1:heroTv';
 const LINES = ['여권 챙겼지?', '맛집 리스트 최고!', '사진 많이 찍자 📸', '보조배터리 충전 완료!', '두근두근 ✨', '길 잃어도 괜찮아~'];
 
 export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit: () => void }) {
@@ -20,9 +17,6 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
     return () => window.clearInterval(t);
   }, []);
   const cd = getCountdown(trip, now);
-  const queue = videoQueue(trip.links).map((v) => ({ id: v.id, title: v.link.title }));
-  const [tvOn, setTvOn] = useState(() => localStorage.getItem(TV_KEY) !== 'off');
-  const showTv = tvOn && queue.length > 0;
   const [talk, setTalk] = useState<{ text: string; n: number } | null>(null);
   useEffect(() => {
     if (!talk) return;
@@ -38,10 +32,6 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
       return { text, n: Date.now() };
     });
   };
-  const toggleTv = () => {
-    sfx('click');
-    setTvOn((v) => { localStorage.setItem(TV_KEY, v ? 'off' : 'on'); return !v; });
-  };
 
   return (
     <section className="hero">
@@ -54,8 +44,7 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
         </div>
         <PixelTitle>{trip.name}</PixelTitle>
         <p className="hero__dates">{fmtRange(trip.startDate, trip.endDate)}</p>
-        {showTv && <HeroVideo queue={queue} />}
-        <div className={`hero__stage ${showTv ? 'is-compact' : ''}`}>
+        <div className="hero__stage">
           <Scene theme={theme} />
           <div className="hero__char">
             <Bubble key={talk?.n ?? 'cd'} className={talk ? 'is-talk' : ''}>{talk ? talk.text : cd.sub ?? theme.greeting}</Bubble>
@@ -66,10 +55,6 @@ export function Hero({ trip, theme, onEdit }: { trip: Trip; theme: Theme; onEdit
             </button>
           </div>
         </div>
-        {queue.length > 0 && (
-          <PixelButton variant={tvOn ? 'pink' : 'white'} size="sm" sound={false} className="hero__tool hero__tool--tv"
-            onClick={toggleTv} aria-pressed={tvOn} aria-label={tvOn ? 'TV 끄기' : 'TV 켜기'} title={tvOn ? 'TV 끄기' : 'TV 켜기'}>📺</PixelButton>
-        )}
         <PixelButton variant="white" size="sm" className="hero__tool hero__tool--edit" onClick={onEdit} aria-label="여행지 수정" title="여행지 수정">✎</PixelButton>
       </div>
     </section>

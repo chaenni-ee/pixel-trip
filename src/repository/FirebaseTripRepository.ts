@@ -22,6 +22,9 @@ export class FirebaseTripRepository implements TripRepository {
   private unsubs: (() => void)[] = [];
   readonly ready: Promise<void>;
 
+  get firestore() { return this.db; }
+  get userId() { return this.uid; }
+
   constructor(
     private db: Firestore,
     private uid: string,

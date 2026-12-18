@@ -5,8 +5,10 @@ import {
   sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, type Auth, type User,
 } from 'firebase/auth';
 import {
-  connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  connectFirestoreEmulator, deleteDoc, doc, getDoc, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  setDoc, type Firestore,
 } from 'firebase/firestore';
+import { localGet, setCloudImages } from '../repository/imageStore';
 import { cloudConfig } from './config';
 import { FirebaseTripRepository } from '../repository/FirebaseTripRepository';
 import { localRepository, tripRepository } from '../repository';
@@ -38,12 +40,14 @@ export function boot(cb: BootCallbacks) {
     current?.dispose();
     current = null;
     if (!user) {
+      setCloudImages(null);
       tripRepository.use(localRepository);
       cb.onUser(null);
       return;
     }
     const repo = new FirebaseTripRepository(db, user.uid, localRepository, cb.onError);
     current = repo;
+    setCloudImages(imageBackend(db, user.uid));
     let uploaded = 0;
     try {
       uploaded = await mergeLocalIntoCloud(repo);
@@ -54,6 +58,20 @@ export function boot(cb: BootCallbacks) {
     tripRepository.use(repo);
     cb.onUser({ uid: user.uid, email: user.email, name: user.displayName }, uploaded);
   });
+}
+
+function imageBackend(db: Firestore, uid: string) {
+  const ref = (id: string) => doc(db, 'users', uid, 'images', id);
+  // 오프라인이면 기기 캐시에 먼저 쓰고 연결되면 올라가므로, 서버 확인을 오래 기다리지 않는다
+  const quick = (p: Promise<unknown>) => Promise.race([p, new Promise((r) => setTimeout(r, 1500))]).then(() => undefined);
+  return {
+    put: (id: string, tripId: string, data: string) => quick(setDoc(ref(id), { data, tripId, at: Date.now() })),
+    get: async (id: string) => {
+      const s = await getDoc(ref(id));
+      return s.exists() ? ((s.data().data as string) ?? null) : null;
+    },
+    del: (id: string) => quick(deleteDoc(ref(id))),
+  };
 }
 
 /** 손대지 않은 예시 여행(첫 실행 때 자동으로 들어간 '도쿄')은 올리지 않는다 */
@@ -74,6 +92,12 @@ async function mergeLocalIntoCloud(repo: FirebaseTripRepository) {
     return c ? c.updatedAt < t.updatedAt : !isUntouchedDemo(t);
   });
   await Promise.all(upload.map((t) => repo.saveTrip(t)));
+  // 올린 여행에 붙은 사진도 함께 올린다
+  const imgs = upload.flatMap((t) => (t.images ?? []).map((im) => ({ id: im.id, tripId: t.id })));
+  await Promise.all(imgs.map(async ({ id, tripId }) => {
+    const data = await localGet(id);
+    if (data) await setDoc(doc(repo.firestore, 'users', repo.userId, 'images', id), { data, tripId, at: Date.now() });
+  }));
   if (!cloudTpl && localTpl) await repo.savePackingTemplate(localTpl);
   return upload.filter((t) => !byId.has(t.id)).length;
 }

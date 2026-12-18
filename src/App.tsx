@@ -16,6 +16,7 @@ import { PixelTransition } from './components/PixelTransition';
 import { OfflineBadge } from './components/OfflineBadge';
 import { setupPWA } from './lib/pwa';
 import { useToast } from './lib/toast';
+import { deleteImage } from './repository/imageStore';
 import { CloudButton, CloudSheet } from './components/CloudSheet';
 import { onCloudError, onCloudUpload, startCloud } from './cloud/cloud';
 import type { CoreEditRequest } from './components/Schedule';
@@ -125,7 +126,10 @@ export default function App() {
         initial={formOpen === 'edit' ? active : null}
         onClose={() => setFormOpen(null)}
         onSubmit={onSubmit}
-        onDelete={(id) => { deleteTrip(id); setFormOpen(null); }}
+        onDelete={(id) => {
+          trips.find((t) => t.id === id)?.images.forEach((im) => void deleteImage(im.id));
+          deleteTrip(id); setFormOpen(null);
+        }}
         onPreviewTheme={setPreviewTheme}
         template={template}
       />

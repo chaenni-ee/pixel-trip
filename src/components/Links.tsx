@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LinkItem, Trip } from '../types';
-import { fetchYouTubeTitle, normalizeUrl, parseYouTubeId, PAUSE_HERO, ytThumb } from '../lib/youtube';
+import { fetchYouTubeTitle, normalizeUrl, parseYouTubeId, ytThumb } from '../lib/youtube';
 import { hostOf, siteOf } from '../lib/links';
 import { uid } from '../lib/id';
 import { sfx } from '../lib/sound';
@@ -36,7 +36,6 @@ export function Links({ trip, onChange }: Props) {
     const item: LinkItem = {
       id: uid(), url: u, memo: memo.trim(),
       title: ytId ? 'YouTube 영상' : siteOf(u).name,
-      featured: ytId ? videos.length === 0 : undefined, // 첫 영상은 자동으로 대표
     };
     setLinks((l) => [...l, item]);
     setUrl(''); setMemo('');
@@ -46,12 +45,6 @@ export function Links({ trip, onChange }: Props) {
       const title = await fetchYouTubeTitle(u);
       if (title) patch(item.id, { title });
     }
-  };
-
-  const feature = (id: string) => {
-    sfx('check');
-    setLinks((l) => l.map((x) => (parseYouTubeId(x.url) ? { ...x, featured: x.id === id } : x)));
-    toast('⭐ 대표 영상으로 정했어요');
   };
 
   return (
@@ -66,7 +59,7 @@ export function Links({ trip, onChange }: Props) {
       </form>
 
       {trip.links.length === 0 && (
-        <p className="empty">유튜브 링크를 넣으면 위쪽 TV에서<br />음소거로 자동 재생돼요 📺</p>
+        <p className="empty">유튜브 링크를 넣으면 여기서<br />바로 틀어 볼 수 있어요 📺</p>
       )}
 
       {videos.length > 0 && (
@@ -87,18 +80,16 @@ export function Links({ trip, onChange }: Props) {
                       />
                     ) : (
                       <button type="button" className="lk-video__thumb" aria-label={`${v.title} 재생`}
-                        onClick={() => { sfx('open'); window.dispatchEvent(new Event(PAUSE_HERO)); setPlaying(v.id); }}>
+                        onClick={() => { sfx('open'); setPlaying(v.id); }}>
                         <Thumb id={id} />
                         <span className="lk-video__play" aria-hidden>▶</span>
                       </button>
                     )}
-                    {v.featured && <span className="lk-video__star">⭐ 대표</span>}
                   </div>
                   <div className="lk-video__info">
                     <strong className="lk__title">{v.title}</strong>
                     {v.memo && <p className="lk__memo">💬 {v.memo}</p>}
                     <div className="lk__actions">
-                      {!v.featured && <PixelButton size="sm" variant="white" sound={false} onClick={() => feature(v.id)}>⭐ 대표로</PixelButton>}
                       <PixelButton size="sm" variant="white" onClick={() => setEditing(v)}>✎ 메모</PixelButton>
                       <a className="px-btn px-btn--sky px-btn--sm" href={v.url} target="_blank" rel="noreferrer">↗ 유튜브</a>
                     </div>
@@ -140,15 +131,7 @@ export function Links({ trip, onChange }: Props) {
         onClose={() => setEditing(null)}
         onSave={(it) => { setLinks((l) => l.map((x) => (x.id === it.id ? it : x))); setEditing(null); }}
         onDelete={(id) => {
-          setLinks((l) => {
-            const rest = l.filter((x) => x.id !== id);
-            // 대표 영상을 지웠으면 남은 첫 영상을 대표로
-            if (!rest.some((x) => x.featured)) {
-              const first = rest.find((x) => parseYouTubeId(x.url));
-              if (first) return rest.map((x) => (x.id === first.id ? { ...x, featured: true } : x));
-            }
-            return rest;
-          });
+          setLinks((l) => l.filter((x) => x.id !== id));
           if (playing === id) setPlaying(null);
           setEditing(null);
         }}

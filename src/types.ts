@@ -87,6 +87,14 @@ export interface Budget {
   items: Expense[];
 }
 
+export interface MemoImage {
+  id: string;
+  caption: string;
+  w: number;
+  h: number;
+  addedAt: number;
+}
+
 export interface Trip {
   id: string;
   name: string;
@@ -99,6 +107,8 @@ export interface Trip {
   packing: PackingItem[];
   links: LinkItem[];
   memo: string;
+  /** 메모에 붙인 참고 사진 (사진 자체는 imageStore에) */
+  images: MemoImage[];
   budget: Budget;
   createdAt: number;
   updatedAt: number;

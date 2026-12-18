@@ -710,3 +710,14 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .bg-seg button.is-on { background: var(--yellow); }
 .links-memo { display: grid; gap: 16px; }
 .memo-box { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 3px dotted #d7d9ea; }
+.mi { display: grid; gap: 8px; margin-top: 6px; }
+.mi__head { display: flex; align-items: center; justify-content: space-between; }
+.mi__head .lk__h { margin: 0; }
+.mi__empty { border: 3px dashed #c9c2ff; background: #f8f7ff; padding: 16px 10px; font-size: 12px; line-height: 1.6; color: #6b6f95; cursor: pointer; }
+.mi__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mi__thumb { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; cursor: pointer; background: #eee; box-shadow: 0 0 0 3px var(--ink); overflow: hidden; }
+.mi__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi__cap { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(42,35,80,.82); color: #fff; font-size: 10px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.mi__ph { display: grid; place-items: center; width: 100%; height: 100%; min-height: 80px; font-size: 12px; color: #6b6f95; text-align: center; padding: 8px; }
+.mi__view { background: #14102c; box-shadow: var(--pb); margin-bottom: 10px; display: grid; place-items: center; }
+.mi__big { max-width: 100%; max-height: 60vh; object-fit: contain; display: block; }
