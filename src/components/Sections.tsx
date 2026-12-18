@@ -13,8 +13,7 @@ const TABS = [
   { id: 'schedule', label: '일정', icon: '🗓️' },
   { id: 'packing', label: '준비물', icon: '🎒' },
   { id: 'budget', label: '예산', icon: '💰' },
-  { id: 'links', label: '영상·링크', icon: '📺' },
-  { id: 'memo', label: '메모', icon: '📝' },
+  { id: 'links', label: '영상·메모', icon: '📺' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -55,15 +54,19 @@ export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTe
         ) : tab === 'budget' ? (
           <Budget trip={trip} onChange={onChange} />
         ) : tab === 'links' ? (
-          <Links trip={trip} onChange={onChange} />
-        ) : tab === 'memo' ? (
-          <textarea
-            className="px-input px-memo"
-            placeholder="자유 메모 (환전, 교통카드, 맛집 후보…)"
-            value={trip.memo}
-            onChange={(e) => { const memo = e.target.value; onChange((t) => ({ ...t, memo })); }}
-            rows={6}
-          />
+          <div className="links-memo">
+            <section className="memo-box">
+              <h4 className="lk__h">📝 메모</h4>
+              <textarea
+                className="px-input px-memo"
+                placeholder="자유 메모 (환전, 교통카드, 맛집 후보…)"
+                value={trip.memo}
+                onChange={(e) => { const memo = e.target.value; onChange((t) => ({ ...t, memo })); }}
+                rows={4}
+              />
+            </section>
+            <Links trip={trip} onChange={onChange} />
+          </div>
         ) : null}
       </PixelCard>
     </>
