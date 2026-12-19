@@ -19,9 +19,11 @@ interface Props {
   onChange: (fn: (t: Trip) => Trip) => void;
   /** 일정 타임라인 등 바깥에서 "이 항공편/숙소 수정" 요청 (n: 같은 항목 재요청 구분용) */
   editRequest?: { kind: 'flight' | 'stay'; id: string; n: number } | null;
+  /** 요청을 처리했으면 비우기 (안 비우면 여행 탭을 다시 열 때마다 수정 창이 또 떠요) */
+  onEditRequestDone?: () => void;
 }
 
-export function CoreCards({ trip, onChange, editRequest }: Props) {
+export function CoreCards({ trip, onChange, editRequest, onEditRequestDone }: Props) {
   const [open, setOpen] = useState(isWide);
   const [editFlight, setEditFlight] = useState<Flight | 'new' | null>(null);
   const [editStay, setEditStay] = useState<Stay | 'new' | null>(null);
@@ -33,6 +35,7 @@ export function CoreCards({ trip, onChange, editRequest }: Props) {
     if (!editRequest) return;
     if (editRequest.kind === 'flight') setEditFlight(trip.flights.find((f) => f.id === editRequest.id) ?? null);
     else setEditStay(trip.stays.find((s) => s.id === editRequest.id) ?? null);
+    onEditRequestDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editRequest]);
 

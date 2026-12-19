@@ -88,7 +88,7 @@ export default function App() {
         {active ? (
           <div className="trip-view" key={active.id}>
             <Hero trip={active} theme={theme} onEdit={() => setFormOpen('edit')} />
-            <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} editRequest={coreEdit} />
+            <CoreCards trip={active} onChange={(fn) => updateTrip(active.id, fn)} editRequest={coreEdit} onEditRequestDone={() => setCoreEdit(null)} />
             <Sections trip={active} theme={theme} onChange={(fn) => updateTrip(active.id, fn)}
               onEditCore={(req) => setCoreEdit({ ...req, n: Date.now() })}
               template={template} onSaveTemplate={saveTemplate} />
