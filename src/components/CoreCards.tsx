@@ -85,12 +85,10 @@ export function CoreCards({ trip, onChange, editRequest, onEditRequestDone }: Pr
               <Empty text="숙소를 추가해 주세요" onAdd={() => setEditStay('new')} />
             </PixelCard>
           ) : (
-            <>
-              {stays.map((s, i) => (
-                <StayCard key={s.id} s={s} index={i} total={stays.length} onEdit={() => setEditStay(s)} />
-              ))}
-              <button type="button" className="core-add" onClick={() => setEditStay('new')}>🏨 + 숙소 하나 더 추가</button>
-            </>
+            stays.map((s, i) => (
+              <StayCard key={s.id} s={s} index={i} total={stays.length} onEdit={() => setEditStay(s)}
+                onAdd={i === 0 ? () => setEditStay('new') : undefined} />
+            ))
           )}
         </div>
       )}
@@ -170,6 +168,7 @@ function StayCard({ s, index, total, onEdit, onAdd }: { s: Stay; index: number; 
     <PixelCard
       title={total > 1 ? `숙소 ${index + 1}/${total}` : '숙소'}
       icon="🏨"
+      className="stay-card"
       headerVariant="mint"
       right={<>
         {onAdd && <PixelButton size="sm" variant="white" onClick={onAdd}>+ 추가</PixelButton>}
