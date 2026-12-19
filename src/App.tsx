@@ -12,6 +12,7 @@ import { Bubble, PixelButton, PixelTitle, Twinkle } from './components/pixel/Pix
 import { Sprite } from './components/pixel/Sprite';
 import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
 import type { Trip } from './types';
+import { ImportSheet } from './components/ImportSheet';
 import { PixelTransition } from './components/PixelTransition';
 import { OfflineBadge } from './components/OfflineBadge';
 import { setupPWA } from './lib/pwa';
@@ -43,6 +44,7 @@ export default function App() {
     return () => { a(); b(); };
   }, [onSaveError, toast]);
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
   const [coreEdit, setCoreEdit] = useState<(CoreEditRequest & { n: number }) | null>(null);
@@ -132,7 +134,14 @@ export default function App() {
         }}
         onPreviewTheme={setPreviewTheme}
         template={template}
+        onOpenImport={() => { setFormOpen(null); setImportOpen(true); }}
       />
+      <ImportSheet open={importOpen} onClose={() => setImportOpen(false)}
+        onImport={(list) => {
+          list.forEach(addTrip);
+          setImportOpen(false);
+          toast(`📥 ${list.map((t) => t.name).join(', ')} 여행을 가져왔어요`);
+        }} />
     </div>
   );
 }
