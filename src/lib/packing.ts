@@ -3,9 +3,11 @@ import { uid } from './id';
 
 export const CATEGORIES = [
   { id: '서류', icon: '🛂' },
+  { id: '기내용품', icon: '✈️' },
   { id: '전자기기', icon: '🔌' },
   { id: '의류', icon: '👕' },
   { id: '세면·위생', icon: '🪥' },
+  { id: '숙소·생활', icon: '🏨' },
   { id: '상비약', icon: '💊' },
   { id: '물놀이', icon: '🏖️' },
   { id: '기타', icon: '🎒' },
