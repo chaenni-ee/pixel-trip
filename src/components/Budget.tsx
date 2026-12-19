@@ -45,37 +45,27 @@ export function Budget({ trip, onChange }: Props) {
     toast(`🪙 ${e.title} ${curNow === 'LOCAL' ? money(n, local) : won(n)}`);
   };
 
-  const hasTotal = s.total > 0;
-  const pct = (v: number) => (hasTotal ? Math.min(100, (v / s.total) * 100) : 0);
-  const over = hasTotal && s.all > s.total;
-  const totalLocal = b.totalCur === 'LOCAL' && local;
   const list = filter ? b.items.filter((e) => e.category === filter) : b.items;
 
   return (
     <div className="bg">
       {/* ── 지갑 요약 ── */}
-      <div className={`bg-wallet ${over ? 'is-over' : ''}`}>
+      <div className="bg-wallet">
         <div className="bg-wallet__top">
           <span className="bg-wallet__coin" aria-hidden />
           <div className="bg-wallet__nums">
-            <span className="bg-wallet__label">{hasTotal && s.left < 0 ? '⚠ 예산 초과' : '남은 돈'}</span>
-            <strong className={`bg-wallet__left ${won(s.left).length > 10 ? 'is-long' : ''}`}>{hasTotal ? won(s.left) : b.total > 0 ? '환율을 넣어 주세요' : '예산 미정'}</strong>
-            {hasTotal && inLocal(s.left) && <span className="bg-wallet__local">{curInfo(local).flag} ≈ {inLocal(s.left)}</span>}
+            <span className="bg-wallet__label">총 쓴 돈</span>
+            <strong className={`bg-wallet__left ${won(s.spent).length > 10 ? 'is-long' : ''}`}>{won(s.spent)}</strong>
+            {inLocal(s.spent) && <span className="bg-wallet__local">{curInfo(local).flag} ≈ {inLocal(s.spent)}</span>}
           </div>
-          <PixelButton size="sm" variant="white" onClick={() => setSettings(true)} aria-label="예산 설정">⚙ 설정</PixelButton>
+          <PixelButton size="sm" variant="white" onClick={() => setSettings(true)} aria-label="통화·인원 설정">⚙ 설정</PixelButton>
         </div>
-        <div className="bg-bar" role="img" aria-label={`예산 ${won(s.total)} 중 ${won(s.spent)} 사용, ${won(s.planned)} 예정`}>
-          <span className="bg-bar__spent" style={{ width: `${pct(s.spent)}%` }} />
-          <span className="bg-bar__plan" style={{ width: `${Math.max(0, pct(s.all) - pct(s.spent))}%` }} />
-          {over && <span className="bg-bar__over">OVER!</span>}
-        </div>
-        <dl className={`bg-stats ${[s.total, s.spent, s.planned].some((v) => won(v).length > 10) ? 'is-long' : ''}`}>
-          <div><dt>예산{totalLocal ? ` (${curInfo(local).unit})` : ''}</dt>{totalLocal
-            ? <><dd>{money(b.total, local)}</dd>{hasTotal && <dd className="bg-stats__local">≈ {won(s.total)}</dd>}</>
-            : <><dd>{hasTotal ? won(s.total) : '-'}</dd>{hasTotal && inLocal(s.total) && <dd className="bg-stats__local">≈ {inLocal(s.total)}</dd>}</>}</div>
-          <div><dt>쓴 돈</dt><dd>{won(s.spent)}</dd>{inLocal(s.spent) && <dd className="bg-stats__local">≈ {inLocal(s.spent)}</dd>}</div>
-          <div><dt>예정</dt><dd>{won(s.planned)}</dd>{inLocal(s.planned) && <dd className="bg-stats__local">≈ {inLocal(s.planned)}</dd>}</div>
-        </dl>
+        {s.planned > 0 && (
+          <dl className={`bg-stats bg-stats--two ${[s.planned, s.all].some((v) => won(v).length > 10) ? 'is-long' : ''}`}>
+            <div><dt>⏳ 쓸 예정</dt><dd>{won(s.planned)}</dd>{inLocal(s.planned) && <dd className="bg-stats__local">≈ {inLocal(s.planned)}</dd>}</div>
+            <div><dt>예정까지 합치면</dt><dd>{won(s.all)}</dd>{inLocal(s.all) && <dd className="bg-stats__local">≈ {inLocal(s.all)}</dd>}</div>
+          </dl>
+        )}
         {(b.people > 1 || local) && (
           <p className="bg-wallet__sub">
             {b.people > 1 && <>👥 {b.people}명 · 1인당 {won(s.all / b.people)}</>}
@@ -83,8 +73,8 @@ export function Budget({ trip, onChange }: Props) {
             {local && <>{curInfo(local).flag} {curInfo(local).name} · {rateText(local, b.rate)}</>}
           </p>
         )}
-        {b.total === 0 && b.items.length === 0 && (
-          <p className="bg-wallet__sub">⚙ 설정에서 총 예산과 여행지 통화를 정해 보세요</p>
+        {!local && b.items.length === 0 && (
+          <p className="bg-wallet__sub">⚙ 설정에서 여행지 통화를 정하면 현지 돈으로도 적을 수 있어요</p>
         )}
       </div>
 
@@ -208,7 +198,6 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
   /** 환율 입력칸은 '100엔 = ?원'처럼 per 단위로 */
   const shown = (code: string, rate: number) => (rate ? String(+(rate * curInfo(code).per).toFixed(4)) : '');
   const init = () => ({
-    total: budget.total ? String(budget.total) : '', totalCur: (budget.totalCur === 'LOCAL' && budget.currency ? 'LOCAL' : 'KRW') as 'KRW' | 'LOCAL',
     people: String(budget.people || 1),
     currency: budget.currency, rate: shown(budget.currency, budget.rate),
   });
@@ -216,12 +205,11 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
   useOnOpen(open, null, () => setD(init()));
   const info = d.currency ? curInfo(d.currency) : null;
   const build = (): SettingsPatch | null => {
-    const total = d.total.trim() ? parseAmount(d.total) : 0;
     const shownRate = d.rate.trim() ? parseAmount(d.rate) : 0;
     const people = Math.max(1, Math.min(99, parseInt(d.people, 10) || 1));
-    if (Number.isNaN(total) || Number.isNaN(shownRate)) return null;
+    if (Number.isNaN(shownRate)) return null;
     const rate = info ? shownRate / info.per : 0;
-    return { total, totalCur: d.currency ? d.totalCur : 'KRW', people, currency: d.currency, rate: d.currency ? rate : 0 };
+    return { total: budget.total, totalCur: budget.totalCur ?? 'KRW', people, currency: d.currency, rate: d.currency ? rate : 0 };
   };
   const pick = (code: string) => {
     sfx('click');
@@ -234,12 +222,12 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
   const dismiss = () => { const p = build(); if (p && changed(p)) { onSave(p); toast('💾 닫으면서 자동 저장했어요'); } else onClose(); };
   const defShown = info ? shown(info.code, info.rate) : '';
   return (
-    <Modal open={open} title="💰 예산 설정" onClose={dismiss}
+    <Modal open={open} title="💰 통화·인원 설정" onClose={dismiss}
       footer={<><span style={{ flex: 1 }} /><PixelButton variant="white" onClick={onClose}>취소</PixelButton><PixelButton sound="check" onClick={save}>저장</PixelButton></>}>
       <Field label="여행지 통화" hint="고르면 기본 환율이 바로 들어가요">
         <div className="bg-curs" role="radiogroup" aria-label="여행지 통화">
           <button type="button" role="radio" aria-checked={!d.currency} className={`bg-curchip ${!d.currency ? 'is-on' : ''}`}
-            onClick={() => { sfx('click'); setD({ ...d, currency: '', rate: '', totalCur: 'KRW' }); }}>
+            onClick={() => { sfx('click'); setD({ ...d, currency: '', rate: '' }); }}>
             <span className="bg-curchip__flag" aria-hidden>🇰🇷</span><span className="bg-curchip__name">원화만</span><small>KRW</small>
           </button>
           {CURRENCIES.map((c) => (
@@ -271,24 +259,6 @@ function BudgetSettings({ open, budget, onClose, onSave }: {
           </div>
         </div>
       )}
-      <Field label="총 예산" hint={(() => {
-        const t = parseAmount(d.total); const r = info ? parseAmount(d.rate) / info.per : 0;
-        if (!info || !(t > 0) || !(r > 0)) return '예) 1500000 또는 150만';
-        return d.totalCur === 'LOCAL' ? `${info.flag} ${money(t, info.code)} ≈ ${won(t * r)}` : `${won(t)} ≈ ${info.flag} ${money(Math.round(t / r), info.code)}`;
-      })()}>
-        <div className="bg-add__row">
-          {info && (
-            <div className="bg-seg" role="radiogroup" aria-label="총 예산 통화">
-              <button type="button" role="radio" aria-checked={d.totalCur === 'KRW'} className={d.totalCur === 'KRW' ? 'is-on' : ''}
-                onClick={() => { sfx('click'); setD({ ...d, totalCur: 'KRW' }); }}>🇰🇷 원</button>
-              <button type="button" role="radio" aria-checked={d.totalCur === 'LOCAL'} className={d.totalCur === 'LOCAL' ? 'is-on' : ''}
-                onClick={() => { sfx('click'); setD({ ...d, totalCur: 'LOCAL' }); }}>{info.flag} {info.unit}</button>
-            </div>
-          )}
-          <input className="px-input bg-add__amt" inputMode="decimal" value={d.total} onChange={(e) => setD({ ...d, total: e.target.value })}
-            placeholder={d.totalCur === 'LOCAL' && info ? `금액 (${info.unit})` : '금액 (원)'} aria-label="총 예산 금액" />
-        </div>
-      </Field>
       <Field label="함께 가는 사람 수">
         <div className="bg-people">
           <PixelButton size="sm" variant="white" onClick={() => setD({ ...d, people: String(Math.max(1, (parseInt(d.people, 10) || 1) - 1)) })} aria-label="한 명 빼기">－</PixelButton>
