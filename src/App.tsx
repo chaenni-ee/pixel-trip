@@ -13,7 +13,6 @@ import { Sprite } from './components/pixel/Sprite';
 import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
 import type { Trip } from './types';
 import { ImportSheet } from './components/ImportSheet';
-import { WidgetSheet } from './components/WidgetSheet';
 import { mergeInto, sameTrip } from './lib/importTrips';
 import { PixelTransition } from './components/PixelTransition';
 import { OfflineBadge } from './components/OfflineBadge';
@@ -47,16 +46,6 @@ export default function App() {
   }, [onSaveError, toast]);
   const [formOpen, setFormOpen] = useState<'new' | 'edit' | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-  const [widgetOpen, setWidgetOpen] = useState(false);
-  // 위젯을 누르면 ?trip=… 으로 열린다 → 그 여행 보여 주기
-  useEffect(() => {
-    if (!loaded) return;
-    const q = new URLSearchParams(location.search).get('trip');
-    if (!q) return;
-    if (trips.some((t) => t.id === q)) setActiveId(q);
-    history.replaceState(null, '', location.pathname + location.hash);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded]);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   const [sound, setSound] = useState(isSoundOn());
   const [coreEdit, setCoreEdit] = useState<(CoreEditRequest & { n: number }) | null>(null);
@@ -147,9 +136,7 @@ export default function App() {
         onPreviewTheme={setPreviewTheme}
         template={template}
         onOpenImport={() => { setFormOpen(null); setImportOpen(true); }}
-        onOpenWidget={() => { setFormOpen(null); setWidgetOpen(true); }}
       />
-      <WidgetSheet open={widgetOpen} trip={active} theme={theme} onClose={() => setWidgetOpen(false)} />
       <ImportSheet open={importOpen} onClose={() => setImportOpen(false)}
         onImport={(list) => {
           const msgs: string[] = [];
