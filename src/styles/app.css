@@ -764,3 +764,10 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .imp__text { width: 100%; min-height: 140px; font-size: 12px !important; font-family: ui-monospace, monospace !important; resize: vertical; }
 .imp__ok { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .imp__file { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 10px; font-size: 12px; color: #6b6f95; }
+
+/* 홈 화면 위젯 */
+.wg__prev { display: grid; gap: 10px; justify-items: center; padding: 10px 0 4px; }
+.wg__prev canvas { display: block; border-radius: 20px; box-shadow: 0 4px 0 rgba(0,0,0,.18); background: #fff; }
+.wg__m { width: 100%; max-width: 338px; aspect-ratio: 338 / 158; }
+.wg__s { width: 46%; max-width: 158px; aspect-ratio: 1; }
+.wg__steps { margin: 12px 0 8px; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; }

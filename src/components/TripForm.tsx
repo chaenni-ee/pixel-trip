@@ -20,9 +20,10 @@ interface Props {
   onPreviewTheme: (themeId: string | null) => void;
   template: PackingTemplateItem[];
   onOpenImport?: () => void;
+  onOpenWidget?: () => void;
 }
 
-export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreviewTheme, template, onOpenImport }: Props) {
+export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreviewTheme, template, onOpenImport, onOpenWidget }: Props) {
   const [name, setName] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -115,6 +116,11 @@ export function TripForm({ open, initial, onClose, onSubmit, onDelete, onPreview
         </label>
       )}
       {error && <p className="px-error">⚠ {error}</p>}
+      {initial && onOpenWidget && (
+        <button type="button" className="imp__link" onClick={() => { sfx('open'); onPreviewTheme(null); onOpenWidget(); }}>
+          📲 이 여행으로 아이폰 홈 화면 위젯 만들기
+        </button>
+      )}
       {!initial && onOpenImport && (
         <button type="button" className="imp__link" onClick={() => { sfx('open'); onPreviewTheme(null); onOpenImport(); }}>
           📥 정리해 받은 여행이 있나요? 붙여넣어 가져오기
