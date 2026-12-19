@@ -17,3 +17,9 @@
   font-weight: 400;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Galmuri9';
+  src: url('../../node_modules/galmuri/dist/Galmuri9.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}

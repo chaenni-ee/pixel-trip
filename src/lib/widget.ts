@@ -47,7 +47,7 @@ const COMPOSE = `function compose(D, fam, now, A) {
   }
   A.img(M ? 'bgM' : 'bgS', 0, 0, (M ? 338 : 158) * S, 158 * S);
   // D-day 배지
-  var bx = (M ? 168 : 10) * S, by = (M ? 34 : 77) * S, bh = (M ? 28 : 24) * S;
+  var bx = (M ? 168 : 14) * S, by = (M ? 34 : 78) * S, bh = (M ? 28 : 24) * S;
   var lk = toks(label, 'b'), lw = width(lk), gh = D.g['b:D'][1];
   var bw = lw + 16 * S;
   var c = D.c;
@@ -60,30 +60,30 @@ const COMPOSE = `function compose(D, fam, now, A) {
   if (M) text(toks(sub, 's'), 168 * S, 70 * S);
   // 작은 크기: 출발 전엔 제일 급한 할 일, 여행 중엔 오늘 일정 + 쓴 돈
   if (!M) {
-    var y0 = 109 * S;
+    var y0 = 110 * S, X = 14 * S;
     function img(k, x, y) { var q = D.g[k]; if (q) A.img(k, x, y, q[0], q[1]); return q ? q[0] : 0; }
     if (phase === 'during') {
       var dk = 'sd:' + ymd(t0);
-      img(D.g[dk] ? dk : 'sdFree', 10 * S, y0);
-      img('money', 10 * S, y0 + 31 * S);
+      img(D.g[dk] ? dk : 'sdFree', X, y0 + S);
+      img('money', X, y0 + 30 * S);
     } else if (phase === 'after') {
-      text(toks(sub, 's'), 10 * S, y0);
-      img('money', 10 * S, y0 + 18 * S);
+      text(toks(sub, 's'), X, y0);
+      img('money', X, y0 + 18 * S);
     } else if (D.todo) {
-      img('tS', 10 * S, y0);
-      var cx = 10 * S, cy = y0 + 18 * S;
+      img('tS', X, y0);
+      var cx = X, cy = y0 + 20 * S;
       if (D.todo.due) {
         var dd = Math.round((day(D.todo.due) - t0) / 864e5);
         var dl = dd > 0 ? 'D-' + dd + '까지' : dd === 0 ? '오늘까지' : (-dd) + '일 지남';
-        var dkeys = toks(dl, 's'), dw = width(dkeys) + 8 * S, ch = 17 * S;
+        var dkeys = toks(dl, 'c'), dw = width(dkeys) + 8 * S, ch = 15 * S;
         A.fill(cx, cy, dw, ch, c.ink);
         A.fill(cx + S, cy + S, dw - 2 * S, ch - 2 * S, dd < 0 ? c.pink : dd <= 3 ? c.yellow : '#ffffff');
-        text(dkeys, cx + 4 * S, cy + S);
+        text(dkeys, cx + 4 * S, cy + 2 * S);
         cx += dw + 4 * S;
       }
-      img('tMore', cx, cy + S);
+      img('tMore', cx, cy + 2 * S);
     } else {
-      img('tDone', 10 * S, y0);
+      img('tDone', X, y0);
     }
   }
   // 중간 크기: 여행 중이면 오늘 일정, 아니면 준비 현황
@@ -117,6 +117,7 @@ const FONT = {
   name: `700 ${12 * S}px Galmuri11`,
   body: `400 ${12 * S}px Galmuri11`,
   big: `400 ${14 * S}px Galmuri14`,
+  small: `400 ${10 * S}px Galmuri9`,
 };
 
 async function loadFonts() {
@@ -193,6 +194,16 @@ function stage(ctx: CanvasRenderingContext2D, theme: Theme, scene: HTMLImageElem
   }
   drawSprite(ctx, theme, (ix + iw / 2) * S, (sy + 66) * S, charPx * S);
   ctx.restore();
+  // 네 모서리를 계단식으로 둥글게
+  const cuts = [4, 2, 1, 1];
+  const px = (xx: number, yy: number, ww: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(xx * S, yy * S, ww * S, S); };
+  cuts.forEach((c, r) => {
+    for (const [cx, dir] of [[x, 1], [x + w, -1]] as const) for (const ry of [y + r, y + h - 1 - r]) {
+      const cutX = dir === 1 ? cx : cx - c;
+      px(cutX, ry, c, p.frame);
+      if (r >= 2) px(dir === 1 ? cx + c : cx - c - 2, ry, 2, p.ink);
+    }
+  });
 }
 
 function textImg(lines: { t: string; font: string; color: string; bar?: { done: number; total: number; color: string } }[], wPt: number, lineH: number): Img {
@@ -245,16 +256,16 @@ export async function buildWidget(trip: Trip, theme: Theme, url: string): Promis
   {
     const [c, ctx] = canvas(SMALL.w, SMALL.h);
     ctx.fillStyle = p.frame; ctx.fillRect(0, 0, c.width, c.height);
-    stage(ctx, theme, scene, 8, 8, 142, 50, 2);
+    stage(ctx, theme, scene, 13, 12, 132, 46, 2);
     ctx.font = FONT.name; ctx.fillStyle = p.ink; ctx.textBaseline = 'top';
-    ctx.fillText(fit(ctx, trip.name, 138 * S), 10 * S, 61 * S);
+    ctx.fillText(fit(ctx, trip.name, 130 * S), 14 * S, 62 * S);
     canvases.bgS = c;
   }
   // ── 중간 위젯 바탕 ──
   {
     const [c, ctx] = canvas(MEDIUM.w, MEDIUM.h);
     ctx.fillStyle = p.frame; ctx.fillRect(0, 0, c.width, c.height);
-    stage(ctx, theme, scene, 8, 8, 152, 142, 3);
+    stage(ctx, theme, scene, 12, 12, 148, 134, 3);
     ctx.font = FONT.name; ctx.fillStyle = p.ink; ctx.textBaseline = 'top';
     ctx.fillText(fit(ctx, trip.name, 160 * S), 168 * S, 12 * S);
     canvases.bgM = c;
@@ -287,27 +298,29 @@ export async function buildWidget(trip: Trip, theme: Theme, url: string): Promis
   let todo: WidgetData['todo'] = null;
   if (top) {
     todo = top.due ? { due: top.due } : {};
-    canvases.tS = textImg([{ t: /^\p{Extended_Pictographic}/u.test(top.label) ? top.label : `⏰ ${top.label}`, font: FONT.name, color: p.ink }], 138, 16);
-    if (undone.length > 1) canvases.tMore = textImg([{ t: `외 ${undone.length - 1}개`, font: FONT.body, color: p.ink }], 60, 15);
+    canvases.tS = textImg([{ t: /^\p{Extended_Pictographic}/u.test(top.label) ? top.label : `⏰ ${top.label}`, font: FONT.name, color: p.ink }], 130, 16);
+    if (undone.length > 1) canvases.tMore = textImg([{ t: `외 ${undone.length - 1}개`, font: FONT.small, color: p.ink }], 60, 13);
   } else {
-    canvases.tDone = textImg([{ t: trip.todos.length ? '✅ 할 일 다 했어요!' : `🎒 준비물 ${pkDone}/${trip.packing.length}`, font: FONT.body, color: p.ink }], 138, 15);
+    canvases.tDone = textImg([{ t: trip.todos.length ? '✅ 할 일 다 했어요!' : `🎒 준비물 ${pkDone}/${trip.packing.length}`, font: FONT.body, color: p.ink }], 130, 15);
   }
   const spent = summarize(trip.budget).spent;
-  canvases.money = textImg([{ t: `💰 쓴 돈 ${won(spent)}`, font: FONT.body, color: p.ink }], 138, 15);
-  canvases.sdFree = textImg([{ t: '🌿 오늘은 자유 시간', font: FONT.body, color: p.ink }], 138, 15);
+  canvases.money = textImg([{ t: `💰 쓴 돈 ${won(spent)}`, font: FONT.small, color: p.ink }], 130, 13);
+  canvases.sdFree = textImg([{ t: '🌿 오늘은 자유 시간', font: FONT.small, color: p.ink }], 130, 13);
   for (const d of buildTimeline(trip)) {
     if (!d.date || (trip.startDate && d.date < trip.startDate) || (trip.endDate && d.date > trip.endDate)) continue;
-    const ents = d.entries.slice(0, 2).map((e) => ({ t: `${e.time || '·'} ${e.kind === 'user' ? e.item.place : e.title}`, font: FONT.body, color: p.ink }));
-    if (!ents.length) ents.push({ t: d.stayTonight ? `🏨 ${d.stayTonight.name}` : '🌿 오늘은 자유 시간', font: FONT.body, color: p.ink });
-    canvases[`sd:${d.date}`] = textImg(ents, 138, 15);
+    const ents = d.entries.slice(0, 2).map((e) => ({ t: `${e.time || '·'} ${e.kind === 'user' ? e.item.place : e.title}`, font: FONT.small, color: p.ink }));
+    if (!ents.length) ents.push({ t: d.stayTonight ? `🏨 ${d.stayTonight.name}` : '🌿 오늘은 자유 시간', font: FONT.small, color: p.ink });
+    canvases[`sd:${d.date}`] = textImg(ents, 130, 14);
   }
 
   // ── 글자 조각 ──
-  const tok = { b: ['일차'], s: ['출발까지 ', '여행 중 ✨', '여행 완료 🎉', '날짜 미정', '오늘까지', '일 지남', '까지', 'D-', '일'] };
+  const tok = { b: ['일차'], c: ['오늘까지', '일 지남', '까지', 'D-'], s: ['출발까지 ', '여행 중 ✨', '여행 완료 🎉', '날짜 미정', '오늘까지', '일 지남', '까지', 'D-', '일'] };
   for (const ch of '0123456789D-AYCLER!?') canvases[`b:${ch}`] = glyph(ch, FONT.big, p.ink, 18);
   canvases['b:일차'] = glyph('일차', FONT.big, p.ink, 18);
   for (const ch of '0123456789') canvases[`s:${ch}`] = glyph(ch, FONT.body, p.ink, 15);
   for (const t of tok.s) canvases[`s:${t}`] = glyph(t, FONT.body, p.ink, 15);
+  for (const ch of '0123456789') canvases[`c:${ch}`] = glyph(ch, FONT.small, p.ink, 12);
+  for (const t of tok.c) canvases[`c:${t}`] = glyph(t, FONT.small, p.ink, 12);
 
   const g: WidgetData['g'] = {}, img: WidgetData['img'] = {};
   for (const [k, c] of Object.entries(canvases)) {
