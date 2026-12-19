@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { id: '의류', icon: '👕' },
   { id: '세면·위생', icon: '🪥' },
   { id: '상비약', icon: '💊' },
+  { id: '물놀이', icon: '🏖️' },
   { id: '기타', icon: '🎒' },
 ] as const;
 
