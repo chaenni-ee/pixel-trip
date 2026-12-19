@@ -721,3 +721,33 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .mi__ph { display: grid; place-items: center; width: 100%; height: 100%; min-height: 80px; font-size: 12px; color: #6b6f95; text-align: center; padding: 8px; }
 .mi__view { background: #14102c; box-shadow: var(--pb); margin-bottom: 10px; display: grid; place-items: center; }
 .mi__big { max-width: 100%; max-height: 60vh; object-fit: contain; display: block; }
+
+/* ───────────── 준비: 준비물 / 할 일 ───────────── */
+.prep { display: grid; gap: 14px; }
+.prep__seg { display: grid; grid-template-columns: 1fr 1fr; box-shadow: var(--pb); background: var(--panel); margin: 3px; }
+.prep__seg button { border: 0; background: none; padding: 9px 4px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.prep__seg button + button { box-shadow: -3px 0 0 var(--ink); }
+.prep__seg button.is-on { background: var(--yellow); box-shadow: inset 0 -4px 0 var(--yellow-dark); }
+.prep__seg button + button.is-on { box-shadow: -3px 0 0 var(--ink), inset 0 -4px 0 var(--yellow-dark); }
+.prep__seg small { font-size: 11px; color: #6b6f95; font-weight: 400; }
+.prep__seg .is-on small { color: var(--ink); }
+.td__add { display: grid; gap: 8px; }
+.td__row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.td__row .px-input { padding: 7px 8px; }
+.td__due { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.td__due-label { font-size: 12px; font-weight: 700; margin-right: 2px; }
+.td__chip { border: 0; background: #fff; box-shadow: inset 0 0 0 2px #d7d9ea; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.td__chip.is-on { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--ink); }
+.td__date { flex: 1; min-width: 130px; padding: 5px 8px !important; font-size: 14px !important; }
+.td-sug { display: grid; gap: 8px; background: #fffbe6; padding: 8px 10px; box-shadow: var(--pb); margin: 3px; }
+.td-sug__head { border: 0; background: none; text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 0; display: flex; justify-content: space-between; }
+.td-sug__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.td-sug__chip { cursor: pointer; font-size: 12px; }
+.td-sug .px-btn { justify-self: start; }
+.td-item__text { display: grid; gap: 2px; min-width: 0; }
+.td-item__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.td-due { font-size: 11px; font-weight: 700; padding: 1px 6px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--ink); }
+.td-due--soon { background: var(--yellow); }
+.td-due--late { background: var(--pink); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+.pk-item.is-done .td-due { background: #f0f0f6; color: #9a9ec0; box-shadow: none; }
+.td-item__memo { font-size: 11px; color: #6b6f95; }

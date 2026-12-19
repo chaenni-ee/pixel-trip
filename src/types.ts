@@ -44,6 +44,16 @@ export interface PackingItem {
   category?: string;
 }
 
+/** 출발 전에 해야 할 일 (여행자 보험, eSIM 설치 …) */
+export interface TodoItem {
+  id: string;
+  label: string;
+  done: boolean;
+  /** 기한 'YYYY-MM-DD' (없으면 언제든) */
+  due?: string;
+  memo?: string;
+}
+
 /** 공통 준비물 템플릿 항목 (여행지와 무관하게 저장) */
 export interface PackingTemplateItem {
   label: string;
@@ -105,6 +115,7 @@ export interface Trip {
   stays: Stay[];
   schedule: ScheduleItem[];
   packing: PackingItem[];
+  todos: TodoItem[];
   links: LinkItem[];
   memo: string;
   /** 메모에 붙인 참고 사진 (사진 자체는 imageStore에) */

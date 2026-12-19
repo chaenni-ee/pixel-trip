@@ -5,6 +5,7 @@ import { sfx } from '../lib/sound';
 import { PixelCard } from './pixel/PixelUI';
 import { Schedule, type CoreEditRequest } from './Schedule';
 import { Packing } from './Packing';
+import { Todos } from './Todos';
 import { Links } from './Links';
 import { Budget } from './Budget';
 import { MemoImages } from './MemoImages';
@@ -12,7 +13,7 @@ import type { PackingTemplateItem } from '../types';
 
 const TABS = [
   { id: 'schedule', label: '일정', icon: '🗓️' },
-  { id: 'packing', label: '준비물', icon: '🎒' },
+  { id: 'packing', label: '준비', icon: '🎒' },
   { id: 'budget', label: '예산', icon: '💰' },
   { id: 'links', label: '영상·메모', icon: '📺' },
 ] as const;
@@ -51,7 +52,7 @@ export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTe
         {tab === 'schedule' ? (
           <Schedule trip={trip} onChange={onChange} onEditCore={onEditCore} />
         ) : tab === 'packing' ? (
-          <Packing trip={trip} theme={theme} template={template} onSaveTemplate={onSaveTemplate} onChange={onChange} />
+          <Prep trip={trip} theme={theme} template={template} onSaveTemplate={onSaveTemplate} onChange={onChange} />
         ) : tab === 'budget' ? (
           <Budget trip={trip} onChange={onChange} />
         ) : tab === 'links' ? (
@@ -72,5 +73,28 @@ export function Sections({ trip, theme, onChange, onEditCore, template, onSaveTe
         ) : null}
       </PixelCard>
     </>
+  );
+}
+
+/** 준비 탭: 준비물(짐) / 할 일(보험·eSIM …) */
+function Prep(props: { trip: Trip; theme: Theme; template: PackingTemplateItem[]; onSaveTemplate: (i: PackingTemplateItem[]) => void; onChange: (fn: (t: Trip) => Trip) => void }) {
+  const [sub, setSub] = useState<'packing' | 'todos'>(() => (localStorage.getItem('pixeltrip:v1:prepTab') === 'todos' ? 'todos' : 'packing'));
+  const pick = (v: 'packing' | 'todos') => { if (v !== sub) { sfx('click'); setSub(v); localStorage.setItem('pixeltrip:v1:prepTab', v); } };
+  const p = props.trip.packing, t = props.trip.todos;
+  const count = (l: { done: boolean }[]) => `${l.filter((x) => x.done).length}/${l.length}`;
+  return (
+    <div className="prep">
+      <div className="prep__seg" role="tablist" aria-label="준비 종류">
+        <button type="button" role="tab" aria-selected={sub === 'packing'} className={sub === 'packing' ? 'is-on' : ''} onClick={() => pick('packing')}>
+          🎒 준비물 <small>{count(p)}</small>
+        </button>
+        <button type="button" role="tab" aria-selected={sub === 'todos'} className={sub === 'todos' ? 'is-on' : ''} onClick={() => pick('todos')}>
+          ✅ 할 일 <small>{count(t)}</small>
+        </button>
+      </div>
+      {sub === 'packing'
+        ? <Packing trip={props.trip} theme={props.theme} template={props.template} onSaveTemplate={props.onSaveTemplate} onChange={props.onChange} />
+        : <Todos trip={props.trip} theme={props.theme} onChange={props.onChange} />}
+    </div>
   );
 }

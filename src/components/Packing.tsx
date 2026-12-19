@@ -118,11 +118,7 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
                 <li key={it.id} className={`pk-item ${it.done ? 'is-done' : ''}`}>
                   <button type="button" className="pk-item__main" onClick={() => toggle(it)} aria-pressed={it.done}>
                     <span className="pk-check" aria-hidden>
-                      {it.done && (
-                        <svg viewBox="0 0 7 6" width="16" height="14" shapeRendering="crispEdges">
-                          <path d="M0 2h1v1h1v1h1V3h1V2h1V1h1V0h1v2H6v1H5v1H4v1H3v1H2V5H1V4H0z" fill="var(--ink)" />
-                        </svg>
-                      )}
+                      {it.done && <CheckMark />}
                       {burst?.id === it.id && <Burst key={burst.n} />}
                     </span>
                     <span className="pk-item__label">{it.label}</span>
@@ -157,7 +153,7 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
 }
 
 /** 체크할 때 튀어나가는 픽셀 조각 */
-function Burst() {
+export function Burst() {
   const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
   return (
     <span className="burst" aria-hidden>
@@ -165,5 +161,14 @@ function Burst() {
         <i key={i} style={{ '--x': x, '--y': y, background: i % 2 ? 'var(--pink)' : 'var(--sparkle)' } as React.CSSProperties} />
       ))}
     </span>
+  );
+}
+
+/** 픽셀 체크 표시 */
+export function CheckMark() {
+  return (
+    <svg viewBox="0 0 7 6" width="16" height="14" shapeRendering="crispEdges">
+      <path d="M0 2h1v1h1v1h1V3h1V2h1V1h1V0h1v2H6v1H5v1H4v1H3v1H2V5H1V4H0z" fill="var(--ink)" />
+    </svg>
   );
 }

@@ -13,7 +13,7 @@ export const CATEGORIES = [
 export const catIcon = (c?: string) => CATEGORIES.find((x) => x.id === c)?.icon ?? '🎒';
 
 export const DEFAULT_TEMPLATE: PackingTemplateItem[] = [
-  ...['여권', '항공권(e-티켓)', '숙소 바우처', '여행자보험', '신용카드·현금'].map((label) => ({ label, category: '서류' })),
+  ...['여권', '항공권(e-티켓)', '숙소 바우처', '보험 증서', '신용카드·현금'].map((label) => ({ label, category: '서류' })),
   ...['휴대폰 충전기', '보조배터리', '멀티 어댑터', '이어폰'].map((label) => ({ label, category: '전자기기' })),
   ...['갈아입을 옷', '속옷·양말', '잠옷', '편한 신발'].map((label) => ({ label, category: '의류' })),
   ...['칫솔·치약', '스킨케어', '선크림'].map((label) => ({ label, category: '세면·위생' })),
