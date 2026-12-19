@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDoubleTap } from '../lib/useDoubleTap';
 import type { TodoItem, Trip } from '../types';
 import { beforeStart, dueInfo, makeTodo, norm, sortTodos, TODO_SUGGESTIONS } from '../lib/todos';
 import { fmtDate, toDateStr } from '../lib/dates';
@@ -75,6 +76,7 @@ export function Todos({ trip, theme, onChange }: Props) {
     setShowSug(false);
   };
 
+  const tap = useDoubleTap<TodoItem>(toggle, (it) => { sfx('open'); setEditing(it); });
   const list = sortTodos(items);
   const quickDue = (n: number) => (trip.startDate ? beforeStart(trip.startDate, n) : undefined);
 
@@ -139,7 +141,7 @@ export function Todos({ trip, theme, onChange }: Props) {
             const di = dueInfo(it.due);
             return (
               <li key={it.id} className={`pk-item ${it.done ? 'is-done' : ''}`}>
-                <button type="button" className="pk-item__main" onClick={() => toggle(it)} aria-pressed={it.done}>
+                <button type="button" className="pk-item__main" onClick={(e) => tap(it.id, it, e)} aria-pressed={it.done} title="두 번 누르면 수정">
                   <span className="pk-check" aria-hidden>
                     {it.done && <CheckMark />}
                     {burst?.id === it.id && <Burst key={burst.n} />}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDoubleTap } from '../lib/useDoubleTap';
 import type { PackingItem, PackingTemplateItem, Trip } from '../types';
 import { CATEGORIES, catIcon, mergeTemplate, toTemplate } from '../lib/packing';
 import { uid } from '../lib/id';
@@ -41,6 +42,17 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
       if (done + 1 === total) window.setTimeout(() => sfx('switch'), 160);
     }
     setItems((l) => l.map((x) => (x.id === it.id ? { ...x, done: next } : x)));
+  };
+
+  const [editId, setEditId] = useState<string | null>(null);
+  const tap = useDoubleTap<PackingItem>(toggle, (it) => { sfx('open'); setEditId(it.id); });
+  const saveEdit = (id: string, lab: string, category: string) => {
+    const v = lab.trim();
+    setEditId(null);
+    const old = items.find((x) => x.id === id);
+    if (!old || !v || (v === old.label && category === (old.category ?? '기타'))) return;
+    setItems((l) => l.map((x) => (x.id === id ? { ...x, label: v, category } : x)));
+    toast('✏️ 고쳤어요');
   };
 
   const add = () => {
@@ -99,6 +111,8 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
         <PixelButton size="sm" variant="white" onClick={() => setMenu(true)}>📋 템플릿</PixelButton>
       </div>
 
+      {total > 0 && <p className="pk__hint">💡 준비물을 두 번 누르면 이름·분류를 고칠 수 있어요</p>}
+
       {total === 0 ? (
         <div className="empty">
           <p>아직 준비물이 없어요</p>
@@ -114,9 +128,13 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
               <span className="pk-group__count">{items.filter((i) => (i.category ?? '기타') === g.cat && i.done).length}/{items.filter((i) => (i.category ?? '기타') === g.cat).length}</span>
             </h4>
             <ul className="pk-list">
-              {g.list.map((it) => (
+              {g.list.map((it) => editId === it.id ? (
+                <li key={it.id} className="pk-item">
+                  <ItemEdit item={it} onDone={(l, c) => saveEdit(it.id, l, c)} onCancel={() => setEditId(null)} />
+                </li>
+              ) : (
                 <li key={it.id} className={`pk-item ${it.done ? 'is-done' : ''}`}>
-                  <button type="button" className="pk-item__main" onClick={() => toggle(it)} aria-pressed={it.done}>
+                  <button type="button" className="pk-item__main" onClick={(e) => tap(it.id, it, e)} aria-pressed={it.done} title="두 번 누르면 수정">
                     <span className="pk-check" aria-hidden>
                       {it.done && <CheckMark />}
                       {burst?.id === it.id && <Burst key={burst.n} />}
@@ -149,6 +167,24 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
         </div>
       </Modal>
     </div>
+  );
+}
+
+/** 준비물 바로 고치기 (Enter·바깥 누르기 = 저장, Esc = 취소) */
+function ItemEdit({ item, onDone, onCancel }: { item: PackingItem; onDone: (label: string, cat: string) => void; onCancel: () => void }) {
+  const [l, setL] = useState(item.label);
+  const [c, setC] = useState(item.category ?? '기타');
+  const cats = CATEGORIES.some((x) => x.id === c) ? CATEGORIES.map((x) => x.id as string) : [...CATEGORIES.map((x) => x.id as string), c];
+  return (
+    <form className="pk-edit" onSubmit={(e) => { e.preventDefault(); onDone(l, c); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) onDone(l, c); }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } }}>
+      <select className="px-input pk__cat" value={c} onChange={(e) => setC(e.target.value)} aria-label="분류 수정">
+        {cats.map((id) => <option key={id} value={id}>{catIcon(id)} {id}</option>)}
+      </select>
+      <input className="px-input" value={l} autoFocus onFocus={(e) => e.target.select()} onChange={(e) => setL(e.target.value)} aria-label="준비물 이름 수정" maxLength={40} />
+      <PixelButton type="submit" size="sm" sound="check" aria-label="수정 완료">✓</PixelButton>
+    </form>
   );
 }
 
