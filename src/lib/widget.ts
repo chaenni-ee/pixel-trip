@@ -9,6 +9,8 @@ import type { Theme } from '../themes';
 import type { Trip } from '../types';
 import { buildTimeline } from './timeline';
 import { fmtDate } from './dates';
+import { sortTodos } from './todos';
+import { summarize, won } from './budget';
 
 /** 1pt = 3px 로 그린다 (아이폰 화면 배율) */
 const S = 3;
@@ -45,7 +47,7 @@ const COMPOSE = `function compose(D, fam, now, A) {
   }
   A.img(M ? 'bgM' : 'bgS', 0, 0, (M ? 338 : 158) * S, 158 * S);
   // D-day 배지
-  var bx = (M ? 168 : 10) * S, by = (M ? 34 : 104) * S, bh = 28 * S;
+  var bx = (M ? 168 : 10) * S, by = (M ? 34 : 77) * S, bh = (M ? 28 : 24) * S;
   var lk = toks(label, 'b'), lw = width(lk), gh = D.g['b:D'][1];
   var bw = lw + 16 * S;
   var c = D.c;
@@ -54,8 +56,36 @@ const COMPOSE = `function compose(D, fam, now, A) {
   A.fill(bx + 2 * S, by + 2 * S, bw - 4 * S, bh - 4 * S, phase === 'after' ? c.mint : c.yellow);
   A.fill(bx + 2 * S, by + bh - 6 * S, bw - 4 * S, 4 * S, phase === 'after' ? c.mintDark : c.yellowDark);
   text(lk, bx + 8 * S, by + Math.round((bh - 4 * S - gh) / 2) + 3 * S);
-  // 한 줄 설명
-  text(toks(sub, 's'), (M ? 168 : 10) * S, (M ? 70 : 138) * S);
+  // 한 줄 설명 (중간 크기만)
+  if (M) text(toks(sub, 's'), 168 * S, 70 * S);
+  // 작은 크기: 출발 전엔 제일 급한 할 일, 여행 중엔 오늘 일정 + 쓴 돈
+  if (!M) {
+    var y0 = 109 * S;
+    function img(k, x, y) { var q = D.g[k]; if (q) A.img(k, x, y, q[0], q[1]); return q ? q[0] : 0; }
+    if (phase === 'during') {
+      var dk = 'sd:' + ymd(t0);
+      img(D.g[dk] ? dk : 'sdFree', 10 * S, y0);
+      img('money', 10 * S, y0 + 31 * S);
+    } else if (phase === 'after') {
+      text(toks(sub, 's'), 10 * S, y0);
+      img('money', 10 * S, y0 + 18 * S);
+    } else if (D.todo) {
+      img('tS', 10 * S, y0);
+      var cx = 10 * S, cy = y0 + 18 * S;
+      if (D.todo.due) {
+        var dd = Math.round((day(D.todo.due) - t0) / 864e5);
+        var dl = dd > 0 ? 'D-' + dd + '까지' : dd === 0 ? '오늘까지' : (-dd) + '일 지남';
+        var dkeys = toks(dl, 's'), dw = width(dkeys) + 8 * S, ch = 17 * S;
+        A.fill(cx, cy, dw, ch, c.ink);
+        A.fill(cx + S, cy + S, dw - 2 * S, ch - 2 * S, dd < 0 ? c.pink : dd <= 3 ? c.yellow : '#ffffff');
+        text(dkeys, cx + 4 * S, cy + S);
+        cx += dw + 4 * S;
+      }
+      img('tMore', cx, cy + S);
+    } else {
+      img('tDone', 10 * S, y0);
+    }
+  }
   // 중간 크기: 여행 중이면 오늘 일정, 아니면 준비 현황
   if (M) {
     var key = phase === 'during' && D.g['d:' + ymd(t0)] ? 'd:' + ymd(t0) : 'info';
@@ -72,6 +102,7 @@ interface WidgetData {
   tok: Record<string, string[]>;
   g: Record<string, [number, number]>;
   img: Record<string, string>;
+  todo: { due?: string } | null;
 }
 
 const canvas = (wPt: number, hPt: number) => {
@@ -214,9 +245,9 @@ export async function buildWidget(trip: Trip, theme: Theme, url: string): Promis
   {
     const [c, ctx] = canvas(SMALL.w, SMALL.h);
     ctx.fillStyle = p.frame; ctx.fillRect(0, 0, c.width, c.height);
-    stage(ctx, theme, scene, 8, 8, 142, 78, 2);
+    stage(ctx, theme, scene, 8, 8, 142, 50, 2);
     ctx.font = FONT.name; ctx.fillStyle = p.ink; ctx.textBaseline = 'top';
-    ctx.fillText(fit(ctx, trip.name, 138 * S), 10 * S, 89 * S);
+    ctx.fillText(fit(ctx, trip.name, 138 * S), 10 * S, 61 * S);
     canvases.bgS = c;
   }
   // ── 중간 위젯 바탕 ──
@@ -250,8 +281,29 @@ export async function buildWidget(trip: Trip, theme: Theme, url: string): Promis
     canvases[`d:${d.date}`] = textImg(ents, 162, 20);
   }
 
+  // ── 작은 위젯: 급한 할 일 · 오늘 일정 · 쓴 돈 ──
+  const undone = sortTodos(trip.todos).filter((t) => !t.done);
+  const top = undone[0];
+  let todo: WidgetData['todo'] = null;
+  if (top) {
+    todo = top.due ? { due: top.due } : {};
+    canvases.tS = textImg([{ t: /^\p{Extended_Pictographic}/u.test(top.label) ? top.label : `⏰ ${top.label}`, font: FONT.name, color: p.ink }], 138, 16);
+    if (undone.length > 1) canvases.tMore = textImg([{ t: `외 ${undone.length - 1}개`, font: FONT.body, color: p.ink }], 60, 15);
+  } else {
+    canvases.tDone = textImg([{ t: trip.todos.length ? '✅ 할 일 다 했어요!' : `🎒 준비물 ${pkDone}/${trip.packing.length}`, font: FONT.body, color: p.ink }], 138, 15);
+  }
+  const spent = summarize(trip.budget).spent;
+  canvases.money = textImg([{ t: `💰 쓴 돈 ${won(spent)}`, font: FONT.body, color: p.ink }], 138, 15);
+  canvases.sdFree = textImg([{ t: '🌿 오늘은 자유 시간', font: FONT.body, color: p.ink }], 138, 15);
+  for (const d of buildTimeline(trip)) {
+    if (!d.date || (trip.startDate && d.date < trip.startDate) || (trip.endDate && d.date > trip.endDate)) continue;
+    const ents = d.entries.slice(0, 2).map((e) => ({ t: `${e.time || '·'} ${e.kind === 'user' ? e.item.place : e.title}`, font: FONT.body, color: p.ink }));
+    if (!ents.length) ents.push({ t: d.stayTonight ? `🏨 ${d.stayTonight.name}` : '🌿 오늘은 자유 시간', font: FONT.body, color: p.ink });
+    canvases[`sd:${d.date}`] = textImg(ents, 138, 15);
+  }
+
   // ── 글자 조각 ──
-  const tok = { b: ['일차'], s: ['출발까지 ', '여행 중 ✨', '여행 완료 🎉', '날짜 미정', '일'] };
+  const tok = { b: ['일차'], s: ['출발까지 ', '여행 중 ✨', '여행 완료 🎉', '날짜 미정', '오늘까지', '일 지남', '까지', 'D-', '일'] };
   for (const ch of '0123456789D-AYCLER!?') canvases[`b:${ch}`] = glyph(ch, FONT.big, p.ink, 18);
   canvases['b:일차'] = glyph('일차', FONT.big, p.ink, 18);
   for (const ch of '0123456789') canvases[`s:${ch}`] = glyph(ch, FONT.body, p.ink, 15);
@@ -264,7 +316,8 @@ export async function buildWidget(trip: Trip, theme: Theme, url: string): Promis
   }
   const data: WidgetData = {
     start: trip.startDate, end: trip.endDate, url,
-    c: { ink: p.ink, yellow: p.yellow, yellowDark: p.yellowDark, mint: p.mint, mintDark: p.grassDark, shadow: p.frameDark },
+    todo,
+    c: { ink: p.ink, pink: p.pink, yellow: p.yellow, yellowDark: p.yellowDark, mint: p.mint, mintDark: p.grassDark, shadow: p.frameDark },
     tok, g, img,
   };
   return { data, canvases };
