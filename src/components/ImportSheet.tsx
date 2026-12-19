@@ -24,7 +24,7 @@ export function ImportSheet({ open, onClose, onImport }: { open: boolean; onClos
     <Modal open={open} title="📥 여행 가져오기" onClose={onClose}
       footer={<><span style={{ flex: 1 }} /><PixelButton variant="white" onClick={onClose}>취소</PixelButton>
         <PixelButton variant="yellow" sound={false} disabled={!text.trim()} onClick={() => run(text)}>가져오기!</PixelButton></>}>
-      <p className="pk__help">정리해 받은 여행 글을 <b>전부 복사</b>해서 아래에 붙여 넣어 주세요. 로그인해 두면 다른 기기에도 같이 저장돼요.</p>
+      <p className="pk__help">정리해 받은 여행 글을 <b>전부 복사</b>해서 아래에 붙여 넣어 주세요. 이미 있는 여행(이름·날짜가 같으면)에는 <b>없는 것만 더해요</b>. 로그인해 두면 다른 기기에도 같이 저장돼요.</p>
       <textarea className="px-input imp__text" value={text} onChange={(e) => { setText(e.target.value); setErr(''); }}
         placeholder='{"trips": [ ... ]}' aria-label="여행 데이터 붙여넣기" spellCheck={false} />
       {preview && <p className="imp__ok">✅ {preview}</p>}

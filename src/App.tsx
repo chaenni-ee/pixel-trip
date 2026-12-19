@@ -13,6 +13,7 @@ import { Sprite } from './components/pixel/Sprite';
 import { isSoundOn, onSoundChange, setSoundOn } from './lib/sound';
 import type { Trip } from './types';
 import { ImportSheet } from './components/ImportSheet';
+import { mergeInto, sameTrip } from './lib/importTrips';
 import { PixelTransition } from './components/PixelTransition';
 import { OfflineBadge } from './components/OfflineBadge';
 import { setupPWA } from './lib/pwa';
@@ -138,9 +139,17 @@ export default function App() {
       />
       <ImportSheet open={importOpen} onClose={() => setImportOpen(false)}
         onImport={(list) => {
-          list.forEach(addTrip);
+          const msgs: string[] = [];
+          list.forEach((t) => {
+            const cur = trips.find((x) => sameTrip(x, t));
+            if (!cur) { addTrip(t); msgs.push(`${t.name} 추가`); return; }
+            const { trip, added } = mergeInto(cur, t);
+            if (added > 0) updateTrip(cur.id, trip);
+            setActiveId(cur.id);
+            msgs.push(added > 0 ? `${cur.name}에 ${added}개 더함` : `${cur.name}은 이미 다 있어요`);
+          });
           setImportOpen(false);
-          toast(`📥 ${list.map((t) => t.name).join(', ')} 여행을 가져왔어요`);
+          toast(`📥 ${msgs.join(' · ')}`);
         }} />
     </div>
   );
