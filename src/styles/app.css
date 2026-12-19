@@ -771,3 +771,7 @@ select.px-input { background-image: linear-gradient(45deg, transparent 50%, var(
 .wg__m { width: 100%; max-width: 338px; aspect-ratio: 338 / 158; }
 .wg__s { width: 46%; max-width: 158px; aspect-ratio: 1; }
 .wg__steps { margin: 12px 0 8px; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; }
+
+/* 숙소 더 추가 */
+.core-add { width: calc(100% - 6px); margin: 0 3px; padding: 11px 8px; border: 0; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 3px var(--ink); outline: 3px dashed var(--panel); outline-offset: -7px; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.core-add:active { transform: translateY(2px); }

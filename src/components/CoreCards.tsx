@@ -40,7 +40,7 @@ export function CoreCards({ trip, onChange, editRequest, onEditRequestDone }: Pr
   }, [editRequest]);
 
   const flights = [...trip.flights].sort((a, b) => dirOrder[a.direction] - dirOrder[b.direction] || a.departAt.localeCompare(b.departAt));
-  const stays = [...trip.stays].sort((a, b) => a.checkInDate.localeCompare(b.checkInDate));
+  const stays = [...trip.stays].sort((a, b) => (a.checkInDate + a.checkInTime).localeCompare(b.checkInDate + b.checkInTime));
   const out = flights.find((f) => f.direction === 'outbound') ?? flights[0];
 
   const saveFlight = (f: Flight) => onChange((t) => ({ ...t, flights: t.flights.some((x) => x.id === f.id) ? t.flights.map((x) => (x.id === f.id ? f : x)) : [...t.flights, f] }));
@@ -85,11 +85,12 @@ export function CoreCards({ trip, onChange, editRequest, onEditRequestDone }: Pr
               <Empty text="숙소를 추가해 주세요" onAdd={() => setEditStay('new')} />
             </PixelCard>
           ) : (
-            stays.map((s, i) => (
-              <StayCard key={s.id} s={s} index={i} total={stays.length}
-                onEdit={() => setEditStay(s)}
-                onAdd={i === stays.length - 1 ? () => setEditStay('new') : undefined} />
-            ))
+            <>
+              {stays.map((s, i) => (
+                <StayCard key={s.id} s={s} index={i} total={stays.length} onEdit={() => setEditStay(s)} />
+              ))}
+              <button type="button" className="core-add" onClick={() => setEditStay('new')}>🏨 + 숙소 하나 더 추가</button>
+            </>
           )}
         </div>
       )}
@@ -178,7 +179,8 @@ function StayCard({ s, index, total, onEdit, onAdd }: { s: Stay; index: number; 
       <div className="stay">
         <div className="stay__name">
           <strong>{s.name || '이름 없는 숙소'}</strong>
-          {nights > 0 && <span className="px-tag px-tag--stay">{nights}박</span>}
+          {nights > 0 ? <span className="px-tag px-tag--stay">{nights}박</span>
+            : a && b && <span className="px-tag px-tag--stay">0.5박</span>}
         </div>
         <div className="stay__io">
           <div><span className="stay__k">CHECK-IN</span><span className="stay__v">{fmtDate(s.checkInDate)}</span><span className="stay__t">{s.checkInTime || '--:--'}</span></div>
