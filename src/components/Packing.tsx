@@ -111,7 +111,6 @@ export function Packing({ trip, theme, template, onSaveTemplate, onChange }: Pro
         <PixelButton size="sm" variant="white" onClick={() => setMenu(true)}>📋 템플릿</PixelButton>
       </div>
 
-      {total > 0 && <p className="pk__hint">💡 준비물을 두 번 누르면 이름·분류를 고칠 수 있어요</p>}
 
       {total === 0 ? (
         <div className="empty">
