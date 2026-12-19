@@ -53,7 +53,7 @@ const COMPOSE = `function compose(D, fam, now, A) {
   A.fill(bx, by, bw, bh, c.ink);
   A.fill(bx + 2 * S, by + 2 * S, bw - 4 * S, bh - 4 * S, phase === 'after' ? c.mint : c.yellow);
   A.fill(bx + 2 * S, by + bh - 6 * S, bw - 4 * S, 4 * S, phase === 'after' ? c.mintDark : c.yellowDark);
-  text(lk, bx + 8 * S, by + Math.round((bh - 4 * S - gh) / 2));
+  text(lk, bx + 8 * S, by + Math.round((bh - 4 * S - gh) / 2) + 3 * S);
   // 한 줄 설명
   text(toks(sub, 's'), (M ? 168 : 10) * S, (M ? 70 : 138) * S);
   // 중간 크기: 여행 중이면 오늘 일정, 아니면 준비 현황
